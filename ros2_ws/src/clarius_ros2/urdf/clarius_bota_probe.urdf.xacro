@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<robot name="clarius_bota_standalone" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:arg name="use_shell" default="false"/>
+  <xacro:property name="selected_probe_mesh" value="${'package://clarius_ros2/meshes/clarius_probe/intern_shell.stl' if '$(arg use_shell)'.lower() in ('true', '1') else 'package://clarius_ros2/meshes/clarius_probe/palhd3_export/palhd3_with_markers.stl'}"/>
+
+  <xacro:arg name="45_gradi" default="false"/>
+  <xacro:property name="probe_mount_yaw" value="${pi/4 if '$(arg 45_gradi)'.lower() in ('true', '1') else 0}"/>
+
+  <xacro:arg name="handle_case" default="case_1"/>
+
+  <xacro:include filename="$(find rokubimini_description)/urdf/BFT_SENS_ECAT_M8.urdf.xacro"/>
+
+  <!-- The handle geometry is deliberately schematic until measured/CAD models
+       are available. Both cases attach to the non-measured mounting side. -->
+  <link name="handle">
+    <xacro:if value="${'$(arg handle_case)' == 'case_1'}">
+      <visual name="case_1_axial_grip">
+        <origin xyz="0 0 -0.085" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.018" length="0.13"/></geometry>
+        <material name="case_1_blue"><color rgba="0.1 0.35 0.9 1"/></material>
+      </visual>
+    </xacro:if>
+    <xacro:if value="${'$(arg handle_case)' == 'case_2'}">
+      <visual name="case_2_crossbar">
+        <origin xyz="0 0 -0.035" rpy="0 0 0"/>
+        <geometry><box size="0.14 0.025 0.025"/></geometry>
+        <material name="case_2_orange"><color rgba="0.95 0.35 0.05 1"/></material>
+      </visual>
+      <visual name="case_2_grip">
+        <origin xyz="0.055 0 -0.095" rpy="0 0 0"/>
+        <geometry><cylinder radius="0.016" length="0.11"/></geometry>
+        <material name="case_2_orange"/>
+      </visual>
+    </xacro:if>
+  </link>
+
+  <xacro:BFT_SENS_ECAT_M8 prefix="ft_sensor0"/>
+
+  <joint name="handle_to_bota_mounting" type="fixed">
+    <parent link="handle"/>
+    <child link="ft_sensor0_mounting"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Same BOTA-to-probe assembly used for payload calibration. -->
+  <link name="clarius_holder">
+    <visual name="pal_mod_visual">
+      <!-- Shell-only CAD correction: -90 about sensor +Z is counterclockwise
+           viewed from the Bota toward the probe. Holder +X maps to sensor +Z. -->
+      <origin xyz="0 0 0" rpy="0 ${-pi/2 if '$(arg use_shell)'.lower() in ('true', '1') else 0} ${3*pi/2}"/>
+      <geometry>
+        <mesh filename="${selected_probe_mesh}"
+              scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="probe_dark"><color rgba="0.08 0.08 0.08 1"/></material>
+    </visual>
+  </link>
+  <joint name="bota_wrench_to_clarius_holder" type="fixed">
+    <parent link="ft_sensor0_wrench"/>
+    <child link="clarius_holder"/>
+    <origin xyz="0 0 -0.010" rpy="0 ${-pi/2} ${probe_mount_yaw}"/>
+  </joint>
+
+  <link name="probe"/>
+  <joint name="clarius_holder_to_probe" type="fixed">
+    <parent link="clarius_holder"/>
+    <child link="probe"/>
+    <origin xyz="0 -0.0135 0.145" rpy="0.610865 0 0"/>
+  </joint>
+
+  <link name="probe_tip"/>
+  <joint name="clarius_holder_to_probe_tip" type="fixed">
+    <parent link="clarius_holder"/>
+    <child link="probe_tip"/>
+    <origin xyz="0.195 0 0" rpy="0 ${pi/2} 0"/>
+  </joint>
+
+  <link name="clarius_probe"/>
+  <joint name="probe_to_clarius_probe" type="fixed">
+    <parent link="probe"/>
+    <child link="clarius_probe"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <link name="us_image"/>
+  <joint name="clarius_probe_to_us_image" type="fixed">
+    <parent link="clarius_probe"/>
+    <child link="us_image"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>

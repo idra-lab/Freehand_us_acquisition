@@ -1,0 +1,127 @@
+# STATIC / invariant: hardware facts from public Clarius PAL HD3 documentation.
+# These values are not overwritten by the SDK at runtime.
+static_hardware:
+  manufacturer: "Clarius Mobile Health" # read_only
+  model: "PAL HD3" # read_only
+  generation: "HD3" # read_only
+  design: "dual_array" # read_only
+  arrays: ["phased_array", "linear_array"] # read_only
+  frequency_range_mhz: [1.0, 15.0] # read_only
+  max_depth_cm: 40.0 # read_only
+  num_elements: 192 # read_only
+  pitch_um: 260.0 # read_only
+  linear_array_width_mm: 29.0 # read_only
+  phased_array_fov_deg: 90.0 # read_only
+
+# STATIC / invariant when available from castProbeInfo().
+probe_info_static_from_sdk:
+  version: null # runtime_observed_once via castProbeInfo
+  elements: null # runtime_observed_once via castProbeInfo
+  pitch: null # runtime_observed_once via castProbeInfo
+  radius: null # runtime_observed_once via castProbeInfo
+  frequency: null # runtime_observed_once via castProbeInfo
+
+# STATIC / documented: capabilities exposed by official Clarius Cast SDK docs.
+cast_sdk_capabilities:
+  requires_clarius_app_running: true # read_only
+  supported_streams:
+    processed_cartesian_images: true # read_only
+    color_doppler_images: true # read_only
+    raw_polar_images: true # read_only
+    imu_data: true # read_only
+    rf_iq_raw_data_when_available: true # read_only
+  supported_image_formats: ["Uncompressed", "Uncompressed8Bit", "Jpeg", "Png"] # read_only
+  supported_high_level_user_functions:
+    imaging_modes: ["BMode", "Strain"] # allowed_for_this_project
+    depth: ["DepthDec", "DepthInc", "SetDepth"] # clinical_control
+    gain: ["GainDec", "GainInc", "SetGain", "AutoGain"] # clinical_control
+    freeze: ["Freeze"] # clinical_control
+    overlays: ["castSeparateOverlays"] # stream_control
+
+# CONFIGURABLE / sent to probe once at init.
+startup_write_to_sdk:
+  image_format: "Uncompressed" # write_to_probe via castSetFormat
+  ros_encoding: "rgba8" # preserves app-composited color overlays
+  output_width_px: 1280 # write_to_probe via castInit output width
+  output_height_px: 720 # write_to_probe via castInit output height
+  separate_overlays: false # receive app-composited elastography view
+
+# CONFIGURABLE / sent to probe interactively from the GUI.
+# Keep this list high-level: these controls should not alter low-level acoustic
+# acquisition physics unless explicitly added later for a controlled study.
+interactive_controls:
+  allowed_modes: ["BMode", "Strain"]
+  startup_mode: "BMode"
+  mode_controls:
+    bmode_service: "/clarius/set_bmode"
+    strain_service: "/clarius/set_strain"
+  freeze_service: "/enable_freeze"
+  auto_gain_service: "/clarius/auto_gain"
+  depth_controls:
+    decrease_service: "/clarius/depth_dec"
+    increase_service: "/clarius/depth_inc"
+    set_depth_cm_service: "/clarius/set_depth_cm"
+    min_cm: 1.0 # app_range_configurable
+    max_cm: 40.0 # PAL HD3 documented max depth
+    default_cm: 5.0 # dataset_startup_default, adjust to match app preset
+  gain_controls:
+    decrease_service: "/clarius/gain_dec"
+    increase_service: "/clarius/gain_inc"
+    set_gain_percent_service: "/clarius/set_gain_percent"
+    min_percent: 0.0 # app_range_configurable
+    max_percent: 100.0 # Cast SetGain uses percent
+    default_percent: 50.0 # dataset_startup_default, adjust to match app preset
+  overlay_handling:
+    separate_overlays: false
+    show_strain_overlay_default: true
+    separate_overlays_service: "/clarius/set_separate_overlays"
+  reset_defaults:
+    service: "/clarius/reset_defaults"
+    mode: "BMode"
+    depth_cm: 5.0
+    gain_percent: 50.0
+    separate_overlays: false
+
+# RUNTIME OBSERVED / log per frame or whenever changed.
+runtime_observed_from_sdk:
+  image_metadata_per_frame:
+    - width
+    - height
+    - bits_per_pixel
+    - image_size
+    - format
+    - overlay
+    - microns_per_pixel
+    - pixel_spacing_mm
+    - origin_x_microns
+    - origin_y_microns
+    - angle
+    - fps
+    - tgc
+    - clarius_timestamp_ns
+    - ros_timestamp
+  state_to_log_on_change:
+    - freeze_state
+    - imaging_mode_if_exposed
+    - preset_if_exposed
+    - elastography_state_if_exposed
+    - depth_if_exposed
+    - gain_if_exposed
+    - auto_gain_if_exposed
+
+# LOW-LEVEL / intentionally not controlled for now.
+# These belong to raw metadata .yml files when raw capture is available.
+excluded_low_level_controls:
+  - txFreq
+  - txFocus
+  - txApt
+  - rxFn
+  - dyn
+  - nf
+  - rfDecimation
+  - envDecimation
+  - pulse_shape
+
+# Generic research sequencing limit applied after Cast connects. This permits
+# up to 30 Hz; the actual rate can still be lower for the active preset/depth.
+max_frame_rate_hz: 30.0

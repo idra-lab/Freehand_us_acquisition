@@ -1,0 +1,9 @@
+[submodule "ros2_ws/src/mocap_msgs"]
+	path = ros2_ws/src/mocap_msgs
+	url = https://github.com/Hydran00/mocap4r2_msgs.git
+[submodule "third_party/librealsense-2.59.2"]
+	path = third_party/librealsense-2.59.2
+	url = https://github.com/realsenseai/librealsense.git
+[submodule "third_party/open-h-embodiment"]
+	path = third_party/open-h-embodiment
+	url = https://github.com/open-h/open-h-embodiment.git

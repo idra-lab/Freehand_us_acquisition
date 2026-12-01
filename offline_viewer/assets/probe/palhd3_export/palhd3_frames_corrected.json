@@ -1,0 +1,69 @@
+{
+  "description": "Equal weight per pose, mean RB-local centers, proper rigid fit to original CAD; offsets expressed in original CAD frame.",
+  "source_csv": "palhd3_frames.csv",
+  "rigid_fit_rmse_mm": 4.119585955247166,
+  "frame_count": 243,
+  "pose_count": 12,
+  "sources": [
+    {
+      "path": "../../../../optitrack_pal_final_samples.csv",
+      "sha256": "22df9279d8f31f4c8c79f7c33b241ac1fc14684646382bcd066bd52ed775e531",
+      "rows": 142
+    },
+    {
+      "path": "../../../../optitrack_probe_validation.csv",
+      "sha256": "48f1b40124cffae3e8bad3fde9d57cabf630a4863a58f3ac6f52deca3303fc7f",
+      "rows": 121
+    }
+  ],
+  "frames": [
+    {
+      "name": "marker1",
+      "position_meters": [
+        0.0513559121542565,
+        -0.24220734963739735,
+        0.027528320970210213
+      ]
+    },
+    {
+      "name": "marker2",
+      "position_meters": [
+        0.061004408770858526,
+        -0.20083116335995857,
+        -0.02483902921907714
+      ]
+    },
+    {
+      "name": "marker3",
+      "position_meters": [
+        -0.03160627690764378,
+        -0.19478991485419336,
+        -0.016566069393353783
+      ]
+    },
+    {
+      "name": "marker4",
+      "position_meters": [
+        -0.04187344631223892,
+        -0.18815782092979796,
+        0.015784988609240783
+      ]
+    },
+    {
+      "name": "marker5",
+      "position_meters": [
+        -0.009859594916759105,
+        -0.19834053228255497,
+        0.06315934839529688
+      ]
+    },
+    {
+      "name": "marker6",
+      "position_meters": [
+        0.018514002780985216,
+        -0.2244095318023069,
+        -0.10655315220441913
+      ]
+    }
+  ]
+}

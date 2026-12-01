@@ -1,0 +1,42 @@
+# clarius_body is the PAL_FINAL probe-local CAD frame, in metres.
+reference_mesh: ../../../../offline_viewer/assets/probe/palhd3_export/palhd3.stl
+cage_mesh: ../../../../offline_viewer/assets/probe/palhd3_export/palhd3_assembly.stl
+imu_frames_json: ../../../../offline_viewer/assets/probe/palhd3_export/palhd3_frames.json
+mesh_unit_to_m: 0.001
+T_cage_clarius:
+  translation_m: [0.0, 0.0, 0.0]
+  quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+body_frame: clarius_body
+# User Blender view: +X right, +Y toward the scanning head, +Z toward viewer.
+# This describes CAD axes, not an unverified identification of the IMU axes.
+cad_axes_source: user_blender_screenshot
+comparison:
+  common_origin: optitrack_rigid_body_2_origin
+  rigid_body_name: "2"
+  position_source: optitrack
+  orientation_alignment: estimate_from_synchronized_multi_axis_motion
+  cad_to_rigid_body_source: session/calibration/phantom_alignment.yaml#probe_stl_reference
+# Official Clarius axes identified from head direction and button face:
+# X_Clarius = +Y_CAD, Y_Clarius = -X_CAD, Z_Clarius = +Z_CAD.
+# R_CAD_Clarius = [[0,-1,0], [1,0,0], [0,0,1]].
+# The external lens apex [0,195,0] mm is NOT yet an identified acoustic
+# centre of either internal ceramic. Null translation prevents false poses.
+arrays:
+  linear:
+    frame_id: clarius_linear_array
+    reference_model: HD3_L15
+    translation_m: null
+    quaternion_xyzw: [0.0, 0.0, 0.7071067811865476, 0.7071067811865476]
+    imu_offset_m: [-0.10793, -0.00720, 0.00654]
+  phased:
+    frame_id: clarius_phased_array
+    reference_model: HD3_PA
+    translation_m: null
+    quaternion_xyzw: [0.0, 0.0, 0.7071067811865476, 0.7071067811865476]
+    imu_offset_m: [-0.10886, -0.00720, 0.00654]
+# The user requested these model offsets for PAL. This is a supplied model
+# assumption, not manufacturer confirmation of PAL's dual-array geometry.
+offset_source: https://github.com/clariusdev/imu#sensor-location
+array_selection:
+  source: unavailable_in_installed_cast_api
+  unknown_policy: do_not_select_a_transform

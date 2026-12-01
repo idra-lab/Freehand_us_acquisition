@@ -1,0 +1,156 @@
+{
+  "camera_serial": "250122073492",
+  "rigid_body_name": "10",
+  "reference_frame": "d435_depth_optical_frame",
+  "source_sensor_frame": "d435_infra1_optical_frame",
+  "calibration_mode": "tracked_camera",
+  "rigid_body_T_reference_frame": {
+    "translation_m": [
+      -0.05051886549342832,
+      -0.009567351956596748,
+      -0.04151808370584398
+    ],
+    "quaternion_xyzw": [
+      -0.5518266983818282,
+      -0.45921967307671097,
+      0.47466053029270516,
+      0.5092170144394015
+    ],
+    "matrix_4x4": [
+      [
+        0.12762934568313342,
+        0.023408915836058985,
+        -0.9915456483591039,
+        -0.05051886549342832
+      ],
+      [
+        0.9902297882675566,
+        -0.05963064812948238,
+        0.12605218058902473,
+        -0.009567351956596748
+      ],
+      [
+        -0.05617576477526091,
+        -0.9979459947627617,
+        -0.0307908263753408,
+        -0.04151808370584398
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "source_handeye_file": "d435_optitrack_probe2_ir.calib",
+  "source_handeye_sha256": "93237b0582b407eee4326c6edcff8dcafae47530d06e20bd33c0b9f3ab674e0f",
+  "marker_binding": {
+    "method": "robust mean of 200 fresh unique OptiTrack poses for saved IR calibration",
+    "samples": 200,
+    "inlier_samples": 200,
+    "rejected_samples": 0,
+    "user_confirmation": "Both cameras and OptiTrack origin unchanged since latest IR calibrations",
+    "factory_depth_to_infra1_identity_verified": true,
+    "factory_depth_to_infra1": {
+      "camera_serial": "250122073492",
+      "rotation_column_major": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "translation_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "handeye_sha256": "93237b0582b407eee4326c6edcff8dcafae47530d06e20bd33c0b9f3ab674e0f",
+    "reference_world_T_body": {
+      "translation_m": [
+        1.3265832662582397,
+        0.6790121430158615,
+        0.9010576474666595
+      ],
+      "quaternion_xyzw": [
+        0.03649152916814995,
+        0.023453880064726373,
+        0.049448097608871824,
+        0.9978342394665274
+      ],
+      "matrix_4x4": [
+        [
+          0.9940096023055458,
+          -0.09697027384425388,
+          0.05041504254625835,
+          1.3265832662582397
+        ],
+        [
+          0.10039374563820691,
+          0.9924465078836671,
+          -0.07050549500744827,
+          0.6790121430158615
+        ],
+        [
+          -0.04319729576144367,
+          0.07514449401043774,
+          0.996236567617759,
+          0.9010576474666595
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "reference_world_T_ir": {
+      "translation_m": [
+        1.2752016416429162,
+        0.6673725328880064,
+        0.8611591588139367
+      ],
+      "quaternion_xyzw": [
+        -0.4982092959946666,
+        -0.4908898674798995,
+        0.4949971909891921,
+        0.5155505952890318
+      ],
+      "matrix_4x4": [
+        [
+          0.028009837836752594,
+          -0.021260402385601507,
+          -0.9993815308853577,
+          1.2752016416429162
+        ],
+        [
+          0.9995239835379046,
+          0.013530556594615883,
+          0.02772598728194592,
+          0.6673725328880064
+        ],
+        [
+          0.012932722717106049,
+          -0.9996824092323733,
+          0.021629270780131327,
+          0.8611591588139367
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "composition": "body_T_infra1 = inverse(reference_world_T_body) @ reference_world_T_infra1",
+    "matrix_convention": "parent_T_child; row-major 4x4; column vectors; metres"
+  }
+}

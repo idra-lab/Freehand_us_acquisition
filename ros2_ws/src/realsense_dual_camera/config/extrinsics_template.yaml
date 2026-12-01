@@ -1,0 +1,31 @@
+schema_version: 1
+convention: "parent_T_child; translation in metres; quaternion xyzw"
+cameras:
+  d415:
+    serial_no: null
+    rigid_body_name: null
+    # Mechanical frame fixed to the CAD body. Add OptiTrack markers without
+    # moving/reorienting the upstream mesh relative to this frame.
+    reference_frame: "d415_link"
+    image_frame: "d415_color_optical_frame"
+    depth_frame: "d415_depth_optical_frame"
+    rigid_body_T_reference_frame:
+      translation_m: [null, null, null]
+      quaternion_xyzw: [null, null, null, null]
+    calibration_method: null
+    calibration_date: null
+    translation_rmse_mm: null
+    rotation_rmse_deg: null
+  d435:
+    serial_no: null
+    rigid_body_name: null
+    reference_frame: "d435_link"
+    image_frame: "d435_color_optical_frame"
+    depth_frame: "d435_depth_optical_frame"
+    rigid_body_T_reference_frame:
+      translation_m: [null, null, null]
+      quaternion_xyzw: [null, null, null, null]
+    calibration_method: null
+    calibration_date: null
+    translation_rmse_mm: null
+    rotation_rmse_deg: null

@@ -1,0 +1,326 @@
+schema_version: 1
+convention: parent_T_child; translation in metres; quaternion xyzw
+generated_utc: 2026-10-08 13:55:15+00:00
+source_csv: ../optitrack_rigid_body_samples.csv
+marker_geometry: ../ros2_ws/src/realsense_dual_camera/models/optitrack/marker_centers_in_camera_link.yaml
+cameras:
+  d415:
+    rigid_body_name: '11'
+    camera_serial: '217122061604'
+    reference_frame: d415_depth_optical_frame
+    calibration_mode: tracked_camera
+    rigid_body_T_reference_frame:
+      translation_m:
+      - -0.04112460552500684
+      - -0.037461273363152914
+      - -0.036464687711361805
+      quaternion_xyzw:
+      - -0.5442466539059956
+      - -0.4455076052848925
+      - 0.5253441556252454
+      - 0.4788862824260538
+      matrix_4x4:
+      - - 0.05107298356743721
+        - -0.018228172431304233
+        - -0.9985285594710523
+        - -0.04112460552500684
+      - - 0.9880922662952073
+        - -0.14438180427494895
+        - 0.05317488017768892
+        - -0.037461273363152914
+      - - -0.145138635921389
+        - -0.9893541470697563
+        - 0.01063710669089593
+        - -0.036464687711361805
+      - - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    rigid_body_T_color_optical_frame:
+      translation_m:
+      - -0.04225741662323988
+      - -0.05248815713325461
+      - -0.034208619664304996
+      quaternion_xyzw:
+      - -0.5390092000332674
+      - -0.44364268705274257
+      - 0.5305727231007431
+      - 0.48077316273434145
+      matrix_4x4:
+      - - 0.04334750345216926
+        - -0.03191527259361651
+        - -0.9985501536326251
+        - -0.04225741662323988
+      - - 0.9884252319892485
+        - -0.14407666443808148
+        - 0.04751289857919405
+        - -0.05248815713325461
+      - - -0.14538416251939026
+        - -0.9890517327924114
+        - 0.025300497008238845
+        - -0.034208619664304996
+      - - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    depth_T_color_optical_frame:
+      translation_m:
+      - -0.015233246321255181
+      - -4.179261103930078e-05
+      - 0.00035608952667071303
+      quaternion_xyzw:
+      - 0.006844163577653898
+      - -0.0038633928488287506
+      - 0.00019427767345821947
+      - 0.9999690964608875
+      matrix_4x4:
+      - - 0.9999700729037625
+        - -0.0004414267244253101
+        - -0.007723887576279767
+        - -0.015233246321255181
+      - - 0.000335659953936827
+        - 0.9999062393622159
+        - -0.01368940527950282
+        - -4.179261103930078e-05
+      - - 0.0077292062489863035
+        - 0.01368640299560552
+        - 0.9998764632412359
+        - 0.00035608952667071303
+      - - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    source_mount_file: camera_mount_217122061604.json
+    source_sha256: a005d9a8ee9bbdc57dcdb3213a2ccc047cd22d1ba2a37b11ef51901489503df3
+    source_handeye_file: d415_handeye_applied.calib
+    source_handeye_sha256: 94ad47ef1cb01563d0111082964ff48a258df93a0f888899d8533b6411985794
+    calibration_method: handeye_bound_to_camera_markers
+    marker_binding:
+      method: robust mean of 200 OptiTrack poses collected after hand-eye Save
+      handeye_sha256: 94ad47ef1cb01563d0111082964ff48a258df93a0f888899d8533b6411985794
+      factory_calibration_sha256: 3a74e965f0ee854fb36a81ced5c3658f27308e11b8746e58096c6e7b3978b486
+      reference_world_T_body:
+        translation_m:
+        - 0.6706405699253082
+        - 0.05121627844870091
+        - 1.3634156793355943
+        quaternion_xyzw:
+        - 0.035608788162452804
+        - -0.0704037368930921
+        - -0.7032297884835494
+        - 0.7065714349069542
+        matrix_4x4:
+        - - 0.0010223568417411233
+          - 0.9887501779305284
+          - -0.1495728599340013
+          - 0.6706405699253082
+        - - -0.9987781449420131
+          - 0.008399757589967582
+          - 0.04869970491307651
+          - 0.05121627844870091
+        - - 0.049408217663452415
+          - 0.1493403151020447
+          - 0.9875506560741798
+          - 1.3634156793355943
+        - - 0.0
+          - 0.0
+          - 0.0
+          - 1.0
+      samples: 200
+      inlier_samples: 200
+      rejected_samples: 0
+      calibration_target_body: '12'
+      tracking_marker_frame: d415_aruco_2
+      matrix_convention: parent_T_child; row-major 4x4; column vectors; metres
+      composition: body_T_color = inverse(reference_world_T_body) @ reference_world_T_color
+      optical_source: RGB ArUco hand-eye with live color CameraInfo
+      color_reference_frame: d415_color_optical_frame
+      reference_world_T_color:
+        translation_m:
+        - 0.6238163741391428
+        - 0.09131522515430346
+        - 1.3197064729788959
+        quaternion_xyzw:
+        - -0.7130658095677652
+        - 0.01284079679717054
+        - -0.01695231961963649
+        - 0.7007744887070269
+        matrix_4x4:
+        - - 0.9990954655942549
+          - 0.005446839900358411
+          - 0.04217324464751139
+          - 0.6238163741391428
+        - - -0.042072172555037035
+          - -0.01750045983003745
+          - 0.998961293645673
+          - 0.09131522515430346
+        - - 0.0061792334069990205
+          - -0.9998320188115787
+          - -0.017255469673837176
+          - 1.3197064729788959
+        - - 0.0
+          - 0.0
+          - 0.0
+          - 1.0
+  d435:
+    rigid_body_name: '10'
+    camera_serial: '250122073492'
+    reference_frame: d435_depth_optical_frame
+    calibration_mode: tracked_camera
+    rigid_body_T_reference_frame:
+      translation_m:
+      - -0.045792969837043576
+      - -0.016264341933929193
+      - -0.03204218696906259
+      quaternion_xyzw:
+      - -0.553542812958278
+      - -0.45649150465139976
+      - 0.466131676444792
+      - 0.5176167700317537
+      matrix_4x4:
+      - - 0.14867353279173737
+        - 0.022820037610905983
+        - -0.9886229951456021
+        - -0.045792969837043576
+      - - 0.9879303286942651
+        - -0.047376771125991146
+        - 0.1474757851435851
+        - -0.016264341933929193
+      - - -0.04347236240723046
+        - -0.9986163865274356
+        - -0.02958827919332465
+        - -0.03204218696906259
+      - - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    rigid_body_T_color_optical_frame:
+      translation_m:
+      - -0.047775806137809074
+      - -0.030921252316086667
+      - -0.031276887454393054
+      quaternion_xyzw:
+      - -0.5539618888200218
+      - -0.45849153427247125
+      - 0.46576900118581366
+      - 0.5157237402619727
+      matrix_4x4:
+      - - 0.14568950106968992
+        - 0.02755740988787392
+        - -0.9889464891683153
+        - -0.047775806137809074
+      - - 0.9883899354463979
+        - -0.047629073461353685
+        - 0.14428030658921734
+        - -0.030921252316086667
+      - - -0.04312661343451824
+        - -0.998484882470178
+        - -0.03417652252914199
+        - -0.031276887454393054
+      - - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    depth_T_color_optical_frame:
+      translation_m:
+      - -0.014808070947121518
+      - -0.00011509194632059221
+      - -0.00022390569954817917
+      quaternion_xyzw:
+      - -0.002362629052612616
+      - -0.0015033000633463134
+      - -0.0002211231077321211
+      - 0.9999960545809422
+      matrix_4x4:
+      - - 0.9999953823869816
+        - 0.00044934795142628704
+        - -0.003005543400638568
+        - -0.014808070947121518
+      - - -0.00043514098980845946
+        - 0.999988738177062
+        - 0.004725904290865572
+        - -0.00011509194632059221
+      - - 0.0030076331281526946
+        - -0.004724574633338127
+        - 0.9999843161457586
+        - -0.00022390569954817917
+      - - 0.0
+        - 0.0
+        - 0.0
+        - 1.0
+    source_mount_file: camera_mount_250122073492.json
+    source_sha256: 5f326407c3b91f79e8009dde4bd3b3d53bb8fde1ef41de29addae83b3aa3d775
+    source_handeye_file: d435_handeye_applied.calib
+    source_handeye_sha256: edadfc31f142af1f209cf773308bd227fa9261c3d9d38d392253d665d9cd0f1d
+    calibration_method: handeye_bound_to_camera_markers
+    marker_binding:
+      method: robust mean of 200 OptiTrack poses collected after hand-eye Save
+      handeye_sha256: edadfc31f142af1f209cf773308bd227fa9261c3d9d38d392253d665d9cd0f1d
+      factory_calibration_sha256: 30970a7fc2bef5476da04a8d985e319df00c98d2d3a1733aee213ab37b06a7fb
+      reference_world_T_body:
+        translation_m:
+        - 1.326429934501648
+        - 0.6788617834448815
+        - 0.9006030651926994
+        quaternion_xyzw:
+        - 0.034631332764532646
+        - 0.024391438659439046
+        - 0.055039864518758044
+        - 0.9975852554167144
+        matrix_4x4:
+        - - 0.9927513420677592
+          - -0.10812449855045171
+          - 0.052477286857043295
+          - 1.326429934501648
+        - - 0.1115033306657346
+          - 0.991542568209418
+          - -0.0664104109241888
+          - 0.6788617834448815
+        - - -0.044852871403187694
+          - 0.07178041684112131
+          - 0.9964114570221501
+          - 0.9006030651926994
+        - - 0.0
+          - 0.0
+          - 0.0
+          - 1.0
+      samples: 200
+      inlier_samples: 200
+      rejected_samples: 0
+      calibration_target_body: '12'
+      tracking_marker_frame: d435_aruco_2
+      matrix_convention: parent_T_child; row-major 4x4; column vectors; metres
+      composition: body_T_color = inverse(reference_world_T_body) @ reference_world_T_color
+      optical_source: RGB ArUco hand-eye with live color CameraInfo
+      color_reference_frame: d435_color_optical_frame
+      reference_world_T_color:
+        translation_m:
+        - 1.280702457546258
+        - 0.6449519949498073
+        - 0.8693617579015344
+        quaternion_xyzw:
+        - -0.4981679239348191
+        - -0.4914253389284674
+        - 0.4906634073439737
+        - 0.5192102430760732
+        matrix_4x4:
+        - - 0.035501113905285764
+          - -0.019890252265279018
+          - -0.9991716813322461
+          - 1.280702457546258
+        - - 0.9991396157171166
+          - 0.02215628051214802
+          - 0.0350589152501829
+          - 0.6449519949498073
+        - - 0.021440597382918702
+          - -0.9995566402654182
+          - 0.02065971164302649
+          - 0.8693617579015344
+        - - 0.0
+          - 0.0
+          - 0.0
+          - 1.0
+camera_mapping_file: calibration/cameras/optitrack_camera_mapping.json
+optical_calibration_updated_utc: 2026-11-11 18:43:17.874035+00:00
+calibration_mode_note: Marker-relative optical poses; world poses come only from timestamped
+  camera rigid-body tracking.

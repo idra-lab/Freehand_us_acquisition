@@ -1,0 +1,20 @@
+schema_version: 1
+model_source: user_supplied_geometry
+compensation: gravity_only
+frame_id: ft_sensor0_wrench
+mass_kg: 0.592117
+com_sensor_m: [-0.000262, 0.000024, 0.076892]
+inertia_at_com_kg_m2:
+  - [0.002104433, -0.000000003850537, -0.000009279944]
+  - [-0.000000003850537, 0.001913994, 0.000001137812]
+  - [-0.000009279944, 0.000001137812, 0.0003649210]
+world_gravity_mps2: [0.0, 0.0, -9.80665]
+# CAD placement of the same Bota mesh; mounting -> wrench has identity rotation.
+probe_cad_to_force_sensor_quaternion_xyzw: [-0.7028083017306944, 0.0, 0.0, 0.711379287735043]
+wrench_sign: 1
+raw_wrench_to_model_matrix: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+# Startup gravity-aware tare replaces these. These are not fitted sensor biases.
+force_bias_N: [0.0, 0.0, 0.0]
+torque_bias_Nm: [0.0, 0.0, 0.0]
+replay_tare_seconds: 2.0
+notes: '127 g straight support + 384 g probe/fan + 81.117 g lower plate. Inertia retained for provenance; not used by gravity-only compensation.'

@@ -1,0 +1,38 @@
+schema_version: 1
+convention: probe_cad_T_mounting_stl; translation in metres; quaternion xyzw
+source_blend: /home/antonella.rech/Desktop/PAL_FINAL/pal_imu_new.blend
+source_object: bota
+probe_mesh_frame: palhd3_local
+mounting_stl_sha256: 79d87da32ef80b54ce807885146f6122c3673ed5bf686d4dde7e01d9a98eb483
+translation_m:
+- 0.0
+- -0.14619134836340464
+- -0.00042422405651309836
+quaternion_xyzw:
+- -0.7028083017306944
+- 0.0
+- 0.0
+- 0.711379287735043
+reference_flange_z_mm:
+- 183.0
+- 221.0
+reference_T_mounting_mm:
+- - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+- - 0.0
+  - -1.0
+  - 0.0
+  - 0.0
+- - 0.0
+  - 0.0
+  - -1.0
+  - 218.0000001490116
+- - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+note: PAL_FINAL reference flange planes and connector direction; compose with the
+  session CAD-to-probe rigid-body transform. Visual CAD placement only; recorded force
+  calibration is separate.

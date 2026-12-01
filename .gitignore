@@ -1,0 +1,72 @@
+# Local notes and exported samples in the project root only.
+# Keep nested CMakeLists.txt and requirements.txt files.
+/*.txt
+/*.csv
+/run_stuff
+
+# Generated ROS / CMake builds and logs.
+build/
+build-*/
+cmake-build-*/
+install/
+log/
+logs/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.obj.d
+*.a
+*.so
+*.so.*
+*.log
+
+# SDK libraries shipped with the sources and required by the build.
+!/ros2_ws/src/clarius_ros2/lib/cast/libcast.so
+!/ros2_ws/src/mocap4ros2_optitrack/mocap4r2_optitrack_driver/NatNetSDK/lib/libNatNet.so
+
+# Local copies of Git history for incorporated repositories.
+/.repository-backups/
+
+# Python bytecode, caches and virtual environments at any depth.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+*.egg-info/
+.venv/
+.venv-*/
+venv/
+venv-*/
+env/
+ENV/
+
+# Local tools, agent instructions and credentials.
+.agents/
+.codex/
+.aws/
+AGENTS.md
+.env
+.env.*
+!.env.example
+!.env.template
+
+# Generated viewer data and local UI state.
+/offline_viewer/cache/
+/output/
+/calibration/handeye/sync.lock
+imgui.ini
+
+# Editor and OS temporary files.
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Keep mesh assets (.obj, .stl, .ply, etc.) and their textures/materials.

@@ -1,0 +1,8 @@
+{
+  "description": "Rectangular CAD tip surface footprint, centered on reference_frames.linear_array. Not an ultrasound image-plane calibration.",
+  "source_mesh": "palhd3.stl",
+  "source_sha256": "9ad6dcb87a739608a7eb9166335fca623cd96bf380ddbad6cbafaf8558c60847",
+  "measurement": "X/Z extent of the separate 920-vertex rectangular tip component; component Y extent 71.87015 to 72.01914 mm. Frame center deliberately remains the exported linear_array origin.",
+  "width_mm": 30.16,
+  "short_side_mm": 5.0
+}

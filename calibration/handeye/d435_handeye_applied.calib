@@ -1,0 +1,20 @@
+parameters:
+  name: d435_optitrack_probe2
+  calibration_type: eye_on_base
+  robot_base_frame: map
+  robot_effector_frame: d435_calibration_probe_2
+  tracking_base_frame: d435_color_optical_frame
+  tracking_marker_frame: d435_aruco_2
+  freehand_robot_movement: true
+  move_group_namespace: /
+  move_group: manipulator
+transform:
+  translation:
+    x: 1.280702457546258
+    y: 0.6449519949498073
+    z: 0.8693617579015344
+  rotation:
+    x: -0.49816792393481907
+    y: -0.4914253389284672
+    z: 0.4906634073439735
+    w: 0.5192102430760732

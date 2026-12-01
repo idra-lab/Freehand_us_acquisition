@@ -1,0 +1,1195 @@
+{
+  "format_version": 4,
+  "description": "Three probe-local STLs and three world STLs; marker and sensor frames are available in both coordinate systems.",
+  "source_probe": "palhd3",
+  "mesh_frame": "palhd3_local",
+  "global_mesh_frame": "BlenderWorld",
+  "units": "mm",
+  "unit_conversion": {
+    "blender_unit_to_meters": 0.001,
+    "blender_local_to_mm": 1.0,
+    "note": "Explicit setting from previous marker exporter; verify before using measurements."
+  },
+  "coordinate_system": {
+    "handedness": "right-handed assuming non-mirrored probe transform",
+    "axes": {
+      "x": "across probe width",
+      "y": "along probe toward lens",
+      "z": "through probe thickness toward buttons"
+    },
+    "note": "All STL vertex coordinates and JSON transforms are probe-local in mm. Matching *_world.stl files and global frame transforms are also available."
+  },
+  "mesh_groups": {
+    "palhd3": {
+      "file": "palhd3.stl",
+      "objects": [
+        "palhd3"
+      ],
+      "triangle_count": 1321927,
+      "world_file": "palhd3_world.stl"
+    },
+    "stand": {
+      "file": "stand.stl",
+      "objects": [
+        "stand"
+      ],
+      "triangle_count": 24436,
+      "world_file": "stand_world.stl"
+    },
+    "support": {
+      "file": "support.stl",
+      "objects": [
+        "inner_back",
+        "inner_front",
+        "grip_back",
+        "grip_front",
+        "marker1",
+        "marker2",
+        "marker3",
+        "marker4",
+        "marker5",
+        "marker6"
+      ],
+      "triangle_count": 439548,
+      "world_file": "support_world.stl"
+    }
+  },
+  "excluded_mesh_names": [
+    "bota"
+  ],
+  "marker_frame_definition": "Marker origin at Blender Object Origin; orientation aligned to Blender World, converted to probe local.",
+  "marker_count": 6,
+  "marker_frames": {
+    "marker1": {
+      "blender_object": "marker1",
+      "definition": "Object Origin (sphere centre); axes parallel to Blender World",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        50.226402282714844,
+        -240.4915008544922,
+        29.441783905029297
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.006060685031116009,
+        0.0,
+        0.0,
+        0.9999816417694092
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          50.226402282714844
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535,
+          -240.4915008544922
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919,
+          29.441783905029297
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          50.226402282714844,
+          -311.93121337890625,
+          31.006853103637695
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            50.226402282714844
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -311.93121337890625
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            31.006853103637695
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {}
+    },
+    "marker2": {
+      "blender_object": "marker2",
+      "definition": "Object Origin (sphere centre); axes parallel to Blender World",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        56.961063385009766,
+        -199.8929901123047,
+        -22.929946899414062
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.006060685031116009,
+        0.0,
+        0.0,
+        0.9999816417694092
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          56.961063385009766
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535,
+          -199.8929901123047
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919,
+          -22.929946899414062
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          56.961063385009766,
+          -271.9704895019531,
+          -21.853126525878906
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            56.961063385009766
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -271.9704895019531
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -21.853126525878906
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {}
+    },
+    "marker3": {
+      "blender_object": "marker3",
+      "definition": "Object Origin (sphere centre); axes parallel to Blender World",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        -30.30672836303711,
+        -195.6581268310547,
+        -15.928086280822754
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.006060685031116009,
+        0.0,
+        0.0,
+        0.9999816417694092
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -30.30672836303711
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535,
+          -195.6581268310547
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919,
+          -15.928086280822754
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          -30.30672836303711,
+          -267.6510925292969,
+          -14.903111457824707
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -30.30672836303711
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -267.6510925292969
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -14.903111457824707
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {}
+    },
+    "marker4": {
+      "blender_object": "marker4",
+      "definition": "Object Origin (sphere centre); axes parallel to Blender World",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        -36.13707733154297,
+        -187.4764862060547,
+        12.960575103759766
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.006060685031116009,
+        0.0,
+        0.0,
+        0.9999816417694092
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -36.13707733154297
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535,
+          -187.4764862060547
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919,
+          12.960575103759766
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          -36.13707733154297,
+          -259.119873046875,
+          13.884254455566406
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -36.13707733154297
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -259.119873046875
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            13.884254455566406
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {}
+    },
+    "marker5": {
+      "blender_object": "marker5",
+      "definition": "Object Origin (sphere centre); axes parallel to Blender World",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        -9.586872100830078,
+        -201.1507568359375,
+        59.613224029541016
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.006060685031116009,
+        0.0,
+        0.0,
+        0.9999816417694092
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -9.586872100830078
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535,
+          -201.1507568359375
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919,
+          59.613224029541016
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          -9.586872100830078,
+          -272.2276611328125,
+          60.699222564697266
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            -9.586872100830078
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -272.2276611328125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            60.699222564697266
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {}
+    },
+    "marker6": {
+      "blender_object": "marker6",
+      "definition": "Object Origin (sphere centre); axes parallel to Blender World",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        16.378217697143555,
+        -224.0664520263672,
+        -104.64314270019531
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.006060685031116009,
+        0.0,
+        0.0,
+        0.9999816417694092
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          16.378217697143555
+        ],
+        [
+          0.0,
+          0.9999265074729919,
+          -0.012121145613491535,
+          -224.0664520263672
+        ],
+        [
+          0.0,
+          0.012121145613491535,
+          0.9999265074729919,
+          -104.64314270019531
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          16.378217697143555,
+          -297.13262939453125,
+          -103.26730346679688
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "quaternion_xyzw": [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            16.378217697143555
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            -297.13262939453125
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            -103.26730346679688
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {}
+    }
+  },
+  "reference_frames": {
+    "linear_array": {
+      "blender_object": "Linear_Array_Frame",
+      "definition": "Full Blender reference object transform (position + orientation)",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        0.0,
+        72.97000885009766,
+        7.775000095367432
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          72.97000885009766
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          7.775000095367432
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          0.0,
+          1.2446136474609375,
+          5.54215145111084
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            -0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.9999265074729919,
+            0.012121145613491535
+          ],
+          [
+            -0.0,
+            -0.012121145613491535,
+            0.9999265074729919
+          ]
+        ],
+        "quaternion_xyzw": [
+          -0.006060685031116009,
+          0.0,
+          0.0,
+          0.9999816417694092
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            -0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.9999265074729919,
+            0.012121145613491535,
+            1.2446136474609375
+          ],
+          [
+            -0.0,
+            -0.012121145613491535,
+            0.9999265074729919,
+            5.54215145111084
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {
+        "parent_frame": "palhd3_real",
+        "units": "mm",
+        "translation_mm": "<bpy id property array [3]>",
+        "orientation": "PAL_HD3_CAD_aligned",
+        "axis_x": "across probe width",
+        "axis_y": "along probe toward lens",
+        "axis_z": "through probe thickness toward buttons"
+      }
+    },
+    "imu_accel_gyro": {
+      "blender_object": "IMU_AccelGyro_Frame",
+      "definition": "Full Blender reference object transform (position + orientation)",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        7.199999809265137,
+        -35.02999496459961,
+        6.574999809265137
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          7.199999809265137
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -35.02999496459961
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          6.574999809265137
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          7.199999809265137,
+          -106.76199340820312,
+          5.651322841644287
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            -0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.9999265074729919,
+            0.012121145613491535
+          ],
+          [
+            -0.0,
+            -0.012121145613491535,
+            0.9999265074729919
+          ]
+        ],
+        "quaternion_xyzw": [
+          -0.006060685031116009,
+          0.0,
+          0.0,
+          0.9999816417694092
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            -0.0,
+            0.0,
+            7.199999809265137
+          ],
+          [
+            0.0,
+            0.9999265074729919,
+            0.012121145613491535,
+            -106.76199340820312
+          ],
+          [
+            -0.0,
+            -0.012121145613491535,
+            0.9999265074729919,
+            5.651322841644287
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {
+        "parent_frame": "palhd3_real",
+        "units": "mm",
+        "translation_mm": "<bpy id property array [3]>",
+        "orientation": "PAL_HD3_CAD_aligned",
+        "axis_x": "across probe width",
+        "axis_y": "along probe toward lens",
+        "axis_z": "through probe thickness toward buttons"
+      }
+    },
+    "magnetometer": {
+      "blender_object": "Magnetometer_Frame",
+      "definition": "Full Blender reference object transform (position + orientation)",
+      "parent_frame": "palhd3_local",
+      "translation_mm": [
+        21.729999542236328,
+        -19.72998809814453,
+        6.47499942779541
+      ],
+      "rotation_matrix": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "transform_4x4_mm": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          21.729999542236328
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -19.72998809814453
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          6.47499942779541
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "global": {
+        "parent_frame": "BlenderWorld",
+        "translation_mm": [
+          21.729999542236328,
+          -91.46432495117188,
+          5.3658766746521
+        ],
+        "rotation_matrix": [
+          [
+            1.0,
+            -0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.9999265074729919,
+            0.012121145613491535
+          ],
+          [
+            -0.0,
+            -0.012121145613491535,
+            0.9999265074729919
+          ]
+        ],
+        "quaternion_xyzw": [
+          -0.006060685031116009,
+          0.0,
+          0.0,
+          0.9999816417694092
+        ],
+        "transform_4x4_mm": [
+          [
+            1.0,
+            -0.0,
+            0.0,
+            21.729999542236328
+          ],
+          [
+            0.0,
+            0.9999265074729919,
+            0.012121145613491535,
+            -91.46432495117188
+          ],
+          [
+            -0.0,
+            -0.012121145613491535,
+            0.9999265074729919,
+            5.3658766746521
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "custom_properties": {
+        "parent_frame": "palhd3_real",
+        "units": "mm",
+        "translation_mm": "<bpy id property array [3]>",
+        "orientation": "PAL_HD3_CAD_aligned",
+        "axis_x": "across probe width",
+        "axis_y": "along probe toward lens",
+        "axis_z": "through probe thickness toward buttons"
+      }
+    }
+  },
+  "source_probe_world_matrix_blender_units": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9999264478683472,
+      0.012121143750846386,
+      -71.81426239013672
+    ],
+    [
+      0.0,
+      -0.012121143750846386,
+      0.9999264478683472,
+      -1.3477970361709595
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "source_probe_world_matrix_mm": [
+    [
+      1.0,
+      -0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.9999265074729919,
+      0.012121145613491535,
+      -71.81426239013672
+    ],
+    [
+      -0.0,
+      -0.012121145613491535,
+      0.9999265074729919,
+      -1.3477970361709595
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ]
+}

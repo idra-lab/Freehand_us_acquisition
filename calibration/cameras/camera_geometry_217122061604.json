@@ -1,0 +1,127 @@
+{
+  "camera_serial": "217122061604",
+  "capture_contract": {
+    "align_depth": false,
+    "cameras": {
+      "d415": {
+        "color": [
+          1280,
+          720,
+          30
+        ],
+        "depth": [
+          1280,
+          720,
+          30
+        ],
+        "sensor": {
+          "auto_exposure": false,
+          "color_auto_exposure": true,
+          "color_auto_white_balance": true,
+          "emitter_enabled": 1,
+          "exposure_us": 16020,
+          "gain": 16,
+          "inter_cam_sync_mode": 0,
+          "laser_power": 150
+        }
+      },
+      "d435": {
+        "color": [
+          1280,
+          720,
+          30
+        ],
+        "depth": [
+          848,
+          480,
+          30
+        ],
+        "sensor": {
+          "auto_exposure": false,
+          "color_auto_exposure": true,
+          "color_auto_white_balance": true,
+          "emitter_enabled": 1,
+          "exposure_us": 8000,
+          "gain": 16,
+          "inter_cam_sync_mode": 0,
+          "laser_power": 238
+        }
+      }
+    },
+    "enable_infra1": true,
+    "schema_version": 1,
+    "spatial_filter": false,
+    "temporal_filter": false
+  },
+  "depth_to_color": {
+    "rotation_column_major": [
+      0.9999700784683228,
+      -0.0004414267314132303,
+      -0.007723887450993061,
+      0.00033565994817763567,
+      0.9999062418937683,
+      -0.013689405284821987,
+      0.00772920623421669,
+      0.013686402700841427,
+      0.9998764395713806
+    ],
+    "translation_m": [
+      0.015230052173137665,
+      3.0190745746949688e-05,
+      -0.0004742775345221162
+    ]
+  },
+  "streams": {
+    "Color": {
+      "coefficients": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cx": 638.3212890625,
+      "cy": 354.0958251953125,
+      "distortion_model": 2,
+      "fps": 6,
+      "fx": 915.069091796875,
+      "fy": 914.06396484375,
+      "height": 720,
+      "width": 1280
+    },
+    "Depth": {
+      "coefficients": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cx": 628.8463745117188,
+      "cy": 357.8058166503906,
+      "distortion_model": 4,
+      "fps": 6,
+      "fx": 897.341064453125,
+      "fy": 897.341064453125,
+      "height": 720,
+      "width": 1280
+    },
+    "Infrared 1": {
+      "coefficients": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cx": 628.8463745117188,
+      "cy": 357.8058166503906,
+      "distortion_model": 4,
+      "fps": 6,
+      "fx": 897.341064453125,
+      "fy": 897.341064453125,
+      "height": 720,
+      "width": 1280
+    }
+  }
+}

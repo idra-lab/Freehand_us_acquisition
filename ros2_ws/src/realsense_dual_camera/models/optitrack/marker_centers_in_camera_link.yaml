@@ -1,0 +1,24 @@
+schema_version: 1
+units: "m"
+convention: "marker centre expressed in the named ROS mechanical camera frame"
+derivation:
+  source_positions: "position_blender_units from the original frame JSON"
+  source_position_units: "m"
+  source_scene_units: "METRIC; scale_length=1.0"
+  transform_source: "official realsense-ros 4.58.4 Xacro visual origin"
+  mesh_to_link_rpy_rad: [1.5707963267948966, 0.0, 1.5707963267948966]
+cameras:
+  d415:
+    frame_id: "d415_link"
+    mesh_to_link_translation_m: [0.00987, -0.020, 0.0]
+    markers:
+      marker1: [-0.044085297917, -0.054733384848, 0.034582190216]
+      marker2: [-0.033168394302, 0.005931945071, 0.045509260148]
+      marker3: [-0.016018003409, -0.021701272908, 0.023548709229]
+  d435:
+    frame_id: "d435_link"
+    mesh_to_link_translation_m: [0.0043, -0.0175, 0.0]
+    markers:
+      marker4: [-0.033799970669, -0.052847763449, 0.033142805099]
+      marker5: [-0.043933032227, -0.007728686482, 0.051431931555]
+      marker6: [-0.056469788921, -0.029227511883, 0.020031556487]

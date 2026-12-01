@@ -1,0 +1,15 @@
+std_msgs/Header header
+int64 clarius_timestamp_ns
+float64 gx
+float64 gy
+float64 gz
+float64 ax
+float64 ay
+float64 az
+float64 mx
+float64 my
+float64 mz
+float64 qw
+float64 qx
+float64 qy
+float64 qz

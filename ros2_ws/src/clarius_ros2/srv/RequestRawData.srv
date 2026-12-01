@@ -1,0 +1,16 @@
+int64 start_timestamp_ns
+int64 end_timestamp_ns
+string output_folder
+bool lzo
+bool freeze_before_request
+---
+bool success
+bool raw_available
+string message
+string package_path
+string[] package_paths
+string extension
+int64 package_size_bytes
+int64[] package_size_bytes_by_path
+int32 b_timestamp_count
+int32 iqrf_timestamp_count

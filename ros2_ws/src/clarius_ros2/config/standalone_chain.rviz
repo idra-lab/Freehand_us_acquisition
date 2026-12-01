@@ -1,0 +1,44 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Value: true
+    - Class: rviz_default_plugins/RobotModel
+      Description Source: Topic
+      Description Topic:
+        Value: /robot_description
+      Name: Handle - BOTA - Clarius
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Frame Timeout: 15
+      Marker Scale: 0.08
+      Name: TF chain
+      Show Names: true
+      Value: true
+  Global Options:
+    Background Color: 45; 45; 45
+    Fixed Frame: handle
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 0.65
+      Focal Point:
+        X: 0.03
+        Y: 0.0
+        Z: 0.02
+      Name: Current View
+      Pitch: 0.35
+      Yaw: 0.8
+Window Geometry:
+  Height: 900
+  Width: 1400

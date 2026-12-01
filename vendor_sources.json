@@ -1,0 +1,59 @@
+{
+  "description": "Upstream baselines for incorporated sources and pinned external dependencies. Incorporated directories include local changes; their upstream commits identify the starting point, not the current contents.",
+  "repositories": [
+    {
+      "path": "ros2_ws/src/bota_ft_sensor_driver",
+      "mode": "incorporated",
+      "upstream_url": "https://github.com/idra-lab/bota_ft_sensor_driver.git",
+      "upstream_commit": "a064c9be230d96539ff8733d16f2e4068875d649"
+    },
+    {
+      "path": "ros2_ws/src/mocap4ros2_optitrack",
+      "mode": "incorporated",
+      "upstream_url": "https://github.com/MOCAP4ROS2-Project/mocap4ros2_optitrack.git",
+      "upstream_commit": "7b92128fe05ef6e5126d6727e5bf82bd60e02445"
+    },
+    {
+      "path": "ros2_ws/src/mocap4r2",
+      "mode": "incorporated",
+      "upstream_url": "https://github.com/MOCAP4ROS2-Project/mocap4r2.git",
+      "upstream_commit": "078b202f2cb3de11ceee6da4b6a43f8c61b5c8b9"
+    },
+    {
+      "path": "ros2_ws/src/clarius_ros2",
+      "mode": "incorporated",
+      "upstream_url": "https://github.com/idra-lab/clarius_ros2.git",
+      "upstream_commit": "a179a52e151b5ca87052b31204374cb3f71ff26c"
+    },
+    {
+      "path": "handeye_jazzy_ws/src/easy_handeye2",
+      "mode": "incorporated",
+      "upstream_url": "https://github.com/Hydran00/easy_handeye2.git",
+      "upstream_commit": "a49d5bd37b7adcf7535d05eb14d1eebc1943f00f"
+    },
+    {
+      "path": "third_party/lerobot-annotate",
+      "mode": "incorporated",
+      "upstream_url": "https://github.com/huggingface/lerobot-annotate.git",
+      "upstream_commit": "c7eb1a96c95afd512fb87689d262fea1690a9e3c"
+    },
+    {
+      "path": "ros2_ws/src/mocap_msgs",
+      "mode": "submodule",
+      "upstream_url": "https://github.com/Hydran00/mocap4r2_msgs.git",
+      "upstream_commit": "c054c553e53b04616736e3a36c779df7962c739b"
+    },
+    {
+      "path": "third_party/librealsense-2.59.2",
+      "mode": "submodule",
+      "upstream_url": "https://github.com/realsenseai/librealsense.git",
+      "upstream_commit": "e535e2445cfd00c31f67761ec13e0f99cb31c2dc"
+    },
+    {
+      "path": "third_party/open-h-embodiment",
+      "mode": "submodule",
+      "upstream_url": "https://github.com/open-h/open-h-embodiment.git",
+      "upstream_commit": "c8f86327d6ff1a136021d94cfdbc2f7ccbcfa8a5"
+    }
+  ]
+}

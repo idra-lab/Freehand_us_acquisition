@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "source_frame": "image_center",
+  "target_frame": "optitrack_rigid_body",
+  "convention": "column vectors: p_rigid_body = matrix * p_image",
+  "translation_unit": "mm",
+  "matrix": [
+    [
+      -0.8175525231196392,
+      0.005097161351273818,
+      0.575831477853435,
+      -13.539551216596953
+    ],
+    [
+      -0.5755662029805305,
+      -0.038845414006622336,
+      -0.8168320389145058,
+      2.9590652614530164
+    ],
+    [
+      0.01820488745602465,
+      -0.9992322316442827,
+      0.034691920037672845,
+      -287.36001185232817
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "temporal_offset_seconds": 0.007266781767802067,
+  "temporal_offset_applied": false,
+  "status": "Native ImFusion SDK matrix and image-origin conversion verified; physical calibration accuracy not independently validated",
+  "provenance": [
+    {
+      "file": "/home/antonella.rech/Desktop/Ultrasound_Phantom/calibrations/ForwardSweep.imf",
+      "matrix_byte_offset": 104925,
+      "lag_byte_offset": 105189,
+      "lag_seconds": 0.007266781767802067
+    },
+    {
+      "file": "/home/antonella.rech/Desktop/Ultrasound_Phantom/calibrations/SideSweep.imf",
+      "matrix_byte_offset": 134950,
+      "lag_byte_offset": 135214,
+      "lag_seconds": 0.007266781767802067
+    },
+    {
+      "file": "/home/antonella.rech/Desktop/Ultrasound_Phantom/calibrations/calib.imf",
+      "matrix_byte_offset": 535,
+      "lag_byte_offset": 799,
+      "lag_seconds": 0.007266781767802067
+    },
+    {
+      "file": "/home/antonella.rech/Desktop/Ultrasound_Phantom/calibrations/calib.imf",
+      "matrix_byte_offset": 311468,
+      "lag_byte_offset": 311732,
+      "lag_seconds": 0.007266781767802067
+    },
+    {
+      "file": "/home/antonella.rech/Desktop/Ultrasound_Phantom/calibrations/calib.imf",
+      "matrix_byte_offset": 616333,
+      "lag_byte_offset": 616597,
+      "lag_seconds": 0.007266781767802067
+    },
+    {
+      "file": "/home/antonella.rech/Desktop/Ultrasound_Phantom/calibrations/calib.imf",
+      "matrix_byte_offset": 826626,
+      "lag_byte_offset": 826890,
+      "lag_seconds": 0.007266781767802067
+    },
+    {
+      "file": "/home/antonella.rech/Desktop/Ultrasound_Phantom/calibrations/calib.imf",
+      "matrix_byte_offset": 1022415,
+      "lag_byte_offset": 1022679,
+      "lag_seconds": 0.007266781767802067
+    }
+  ],
+  "derived_frames": {
+    "cad_acoustic_center": {
+      "source_frame": "image_center",
+      "target_frame": "cad_linear_array",
+      "cad_object": "Linear_Array_Frame",
+      "definition": "Acoustic-center reference is the existing CAD Linear_Array_Frame, including its full orientation; not an independently measured acoustic phase centre.",
+      "translation_unit": "mm",
+      "matrix": [
+        [
+          -0.9936586023283002,
+          -0.013591149568745506,
+          -0.11161479593839456,
+          2.0106291765833153
+        ],
+        [
+          -0.011478111526378749,
+          0.9997429462267189,
+          -0.019552350899788833,
+          6.180762048387897
+        ],
+        [
+          0.11185184385944448,
+          -0.018147234591541675,
+          -0.9935591793657398,
+          0.49563498111180204
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rigid_body_T_acoustic_center": [
+        [
+          0.748027508275219,
+          0.003220951031620678,
+          -0.6636599071346849,
+          -14.734532015980623
+        ],
+        [
+          0.6636148039722498,
+          -0.01625802892670608,
+          0.7478977660377724,
+          1.3545846876018826
+        ],
+        [
+          -0.00838085988662457,
+          -0.9998626415512633,
+          -0.014298923654963491,
+          -281.1561609356587
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rigid_body_T_cad": [
+        [
+          0.748027508275219,
+          0.003220951031620678,
+          -0.6636599071346849,
+          -9.809609
+        ],
+        [
+          0.6636148039722498,
+          -0.01625802892670608,
+          0.7478977660377724,
+          -3.273972
+        ],
+        [
+          -0.00838085988662457,
+          -0.9998626415512633,
+          -0.014298923654963491,
+          -208.085001
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "cad_T_acoustic_center": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          72.97000885009766
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          7.775000095367432
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "composition": "RB_T_image = RB_T_acoustic_center @ acoustic_center_T_image",
+      "max_composition_error": 1.7763568394002505e-15,
+      "source_alignment": "../../../offline_viewer/config/phantom_alignment.yaml",
+      "source_alignment_sha256": "5ad54faedc94a2500bf27b85cb98395599370e25ea3643626832177096c32343",
+      "source_cad_frames": "../../../offline_viewer/assets/probe/palhd3_export/palhd3_frames.json",
+      "source_cad_frames_sha256": "f687ba3c3f762291b51130789599876ba729cccb57a9a1fbdcc79937d10633ed",
+      "regenerate_after": "Any change to rigid-body definition, CAD fit, CAD reference frame, or image calibration"
+    }
+  },
+  "reference_image_geometry": {
+    "model": "linear_top_center",
+    "width_px": 1280,
+    "height_px": 720,
+    "spacing_mm": [
+      0.0972948521375656,
+      0.0972948521375656
+    ],
+    "frame_geometry_offset_pixels": [
+      639.5,
+      -0.5
+    ],
+    "image_center_from_probe_origin_mm": [
+      0,
+      35.02614676952361,
+      0
+    ],
+    "source": "ForwardSweep.imf FrameGeometryLinear; independently verified by native ImFusion SweepCalibrator conversion",
+    "source_speed_of_sound_m_s": null,
+    "source_speed_of_sound_description": "User reports untouched Clarius default; exact value not recorded"
+  },
+  "probe_origin_to_rigid_body_matrix": [
+    [
+      -0.8175525231196392,
+      0.005097161351273818,
+      0.575831477853435,
+      -13.718085138194613
+    ],
+    [
+      -0.5755662029805305,
+      -0.038845414006622336,
+      -0.8168320389145058,
+      4.319670433771879
+    ],
+    [
+      0.01820488745602465,
+      -0.9992322316442827,
+      0.034691920037672845,
+      -252.3607570499169
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "variant": "original",
+  "matrix_role": "Original ImFusion image-centre matrix, applied unchanged at any image depth.",
+  "geometry_correction_enabled": false
+}

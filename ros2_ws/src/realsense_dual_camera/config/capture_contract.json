@@ -1,0 +1,63 @@
+{
+  "align_depth": false,
+  "cameras": {
+    "d415": {
+      "color": [
+        1280,
+        720,
+        30
+      ],
+      "depth": [
+        1280,
+        720,
+        30
+      ],
+      "sensor": {
+        "auto_exposure": false,
+        "color_auto_exposure": false,
+        "color_auto_white_balance": true,
+        "emitter_enabled": 1,
+        "exposure_us": 16020,
+        "gain": 16,
+        "inter_cam_sync_mode": 0,
+        "laser_power": 150
+      }
+    },
+    "d435": {
+      "color": [
+        1280,
+        720,
+        30
+      ],
+      "depth": [
+        1280,
+        720,
+        30
+      ],
+      "sensor": {
+        "auto_exposure": false,
+        "color_auto_exposure": false,
+        "color_auto_white_balance": true,
+        "emitter_enabled": 1,
+        "exposure_us": 8000,
+        "gain": 16,
+        "inter_cam_sync_mode": 0,
+        "laser_power": 238
+      }
+    }
+  },
+  "enable_infra1": true,
+  "schema_version": 1,
+  "spatial_filter": false,
+  "temporal_filter": false,
+  "ros_post_processing": {
+    "decimation_filter.enable": false,
+    "decimation_filter.filter_magnitude": 2,
+    "hdr_merge.enable": true,
+    "disparity_filter.enable": false,
+    "spatial_filter.enable": true,
+    "temporal_filter.enable": true,
+    "rotation_filter.enable": false,
+    "hole_filling_filter.enable": false
+  }
+}

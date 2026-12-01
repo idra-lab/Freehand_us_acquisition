@@ -1,0 +1,37 @@
+# Frame names used by ROS/robot/tracker code
+frames:
+  robot_base_frame: "robot_base" # runtime config
+  end_effector_frame: "tool0" # runtime config
+  probe_frame: "clarius_probe" # runtime config
+  us_image_frame: "us_image" # runtime config
+  optitrack_world_frame: "optitrack_world" # runtime config
+  imu_frame: "clarius_imu" # runtime config
+
+#bota tf
+bota_mocap_orientation:
+  probe_cad_to_force_sensor_quaternion_xyzw:
+    [-0.7028083017306944, 0.0, 0.0, 0.711379287735043]
+  probe_contact_normal_in_cad: [0.0, -1.0, 0.0]
+  probe_cad_to_rigid_body_rpy_rad:
+    [-0.032288592, -0.279252678, -3.159046173]
+  validation_status: "CAD mounting axes; checked against stationary session_20261126_134936_929; residual remains"
+
+#clarius tf
+probe_tip_calibration:
+  tip_point_in_probe_rigid_body_m: [0.008545, 0.106667, 0.000727]
+
+# to_calibrate/static: Clarius IMU frame to probe frame.
+imu_calibration:
+  T_probe_imu:
+    translation_m: [null, null, null] # to_calibrate/from_documentation_if_available
+    quaternion_xyzw: [null, null, null, null] # to_calibrate/from_documentation_if_available
+
+# to_calibrate/static: US plane
+image_calibration:
+  T_probe_image:
+    translation_m: [null, null, null] # to_calibrate
+    quaternion_xyzw: [null, null, null, null] # to_calibrate
+  pixel_spacing_model:
+    source: "runtime_or_phantom_calibration" # runtime_observed/to_calibrate
+    spacing_x_mm_per_px: null # runtime_observed/to_calibrate
+    spacing_y_mm_per_px: null # runtime_observed/to_calibrate

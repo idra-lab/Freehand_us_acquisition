@@ -1,0 +1,8 @@
+{
+  "description": "Protected mounting baseline. Calibration commands must never write these files. Alignment reference is archival, not an active transform.",
+  "sha256": {
+    "palhd3_frames.csv": "2a26e72c7650563cc8f70a6c36b5d626b544b7c45d0c9a555ac536ae2e131c3b",
+    "provenance.json": "4f42137a6869d09affecccb293ad8b2355d8ed6cf02e40e966122e1b90d79b67",
+    "alignment_reference.yaml": "d43a3f7394c453488d1ebca157f2890b80304a3a8c1d70c6a4dd01d2479fc827"
+  }
+}

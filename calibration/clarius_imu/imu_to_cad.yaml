@@ -1,0 +1,17 @@
+# v_CAD = rotation_matrix_imu_cad * v_IMU
+source_frame: clarius_imu
+target_frame: clarius_body
+reference_mesh: ../../offline_viewer/assets/probe/CAGE_export/palhd3_with_markers_imu.stl
+rotation_matrix_imu_cad:
+  - [0, -1, 0]
+  - [1,  0, 0]
+  - [0,  0, 1]
+
+#that should be copied from offline_viewer/config/phantom_alignment.yaml every time we recreate the rigid body abd do fitting markers
+# v_RB5 = rotation_matrix_cad_rb5 * v_CAD
+rigid_body_id: 5
+cad_to_rb5_source: offline_viewer/config/phantom_alignment.yaml
+rotation_matrix_cad_rb5:
+  - [0.955499675, 0.170653182, 0.240619747]
+  - [0.008338389, -0.830980425, 0.556239161]
+  - [0.294874283, -0.529479957, -0.795424498]

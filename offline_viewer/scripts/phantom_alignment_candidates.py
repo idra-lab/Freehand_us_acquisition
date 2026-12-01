@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Generate phantom STL alignment candidates from a recorded session.
+
+This handles the current older sessions where the mocap CSV saved only the
+phantom marker centroid, not the individual marker coordinates. If OptiTrack saw
+only 3 markers, the script creates one candidate per possible missing digital
+marker.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import itertools
+import math
+from pathlib import Path
+
+
+def q_to_r(q):
+    x, y, z, w = q
+    n = math.sqrt(x * x + y * y + z * z + w * w)
+    x, y, z, w = x / n, y / n, z / n, w / n
+    return [
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ]
+
+
+def mt(a):
+    return [[a[j][i] for j in range(3)] for i in range(3)]
+
+
+def mm(a, b):
+    return [[sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+
+
+def mv(a, v):
+    return [sum(a[i][k] * v[k] for k in range(3)) for i in range(3)]
+
+
+def det3(r):
+    return (
+        r[0][0] * (r[1][1] * r[2][2] - r[1][2] * r[2][1])
+        - r[0][1] * (r[1][0] * r[2][2] - r[1][2] * r[2][0])
+        + r[0][2] * (r[1][0] * r[2][1] - r[1][1] * r[2][0])
+    )
+
+
+def signed_permutation_matrices(include_mirrors: bool):
+    matrices = []
+    for perm in itertools.permutations(range(3)):
+        for signs in itertools.product((-1.0, 1.0), repeat=3):
+            r = [[0.0, 0.0, 0.0] for _ in range(3)]
+            for col, row in enumerate(perm):
+                r[row][col] = signs[col]
+            determinant = det3(r)
+            if determinant > 0.0:
+                matrices.append((r, [1.0, 1.0, 1.0], "proper"))
+            elif include_mirrors:
+                mirror = [-1.0, 1.0, 1.0]
+                proper = mm(r, [[mirror[0], 0.0, 0.0], [0.0, mirror[1], 0.0], [0.0, 0.0, mirror[2]]])
+                matrices.append((proper, mirror, "mirror_x"))
+    return matrices
+
+
+def rot_z_quarter_turn(k: int):
+    angle = k * math.pi / 2.0
+    c = round(math.cos(angle))
+    s = round(math.sin(angle))
+    return [[float(c), float(-s), 0.0], [float(s), float(c), 0.0], [0.0, 0.0, 1.0]]
+
+
+def marker_assignment_matrices():
+    # The STL markers form a rectangle in the STL/Blender XY plane. If the
+    # marker labels are rotated around the rectangle or mirrored, the only
+    # plausible alternatives are four quarter-turns and the same four after one
+    # mirror. The viewer applies stl_axis_sign before rpy.
+    base = [[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]]
+    candidates = []
+    for k in range(4):
+        candidates.append((mm(base, rot_z_quarter_turn(k)), [1.0, 1.0, 1.0], f"rot_z_{90 * k}"))
+    mirror_x = [-1.0, 1.0, 1.0]
+    for k in range(4):
+        candidates.append((mm(base, rot_z_quarter_turn(k)), mirror_x, f"mirror_x_rot_z_{90 * k}"))
+    return candidates
+
+
+def sub(a, b):
+    return [a[i] - b[i] for i in range(3)]
+
+
+def rpy_from_r(r):
+    pitch = math.asin(max(-1.0, min(1.0, -r[2][0])))
+    cp = math.cos(pitch)
+    if abs(cp) > 1e-8:
+        roll = math.atan2(r[2][1], r[2][2])
+        yaw = math.atan2(r[1][0], r[0][0])
+    else:
+        roll = 0.0
+        yaw = math.atan2(-r[0][1], r[1][1])
+    return [roll, pitch, yaw]
+
+
+def mean(rows, key):
+    return sum(float(r[key]) for r in rows) / len(rows)
+
+
+def load_phantom_rows(session: Path, body_name: str, max_samples: int):
+    raw = session / "mocap" / "rigid_bodies_raw.csv"
+    rows = []
+    with raw.open(newline="") as f:
+        for row in csv.DictReader(f):
+            if row["rigid_body_name"] == body_name and int(row["marker_count"] or "0") > 0:
+                rows.append(row)
+                if len(rows) >= max_samples:
+                    break
+    if not rows:
+        raise RuntimeError(f"No phantom rigid body '{body_name}' rows found in {raw}")
+    return rows
+
+
+def load_digital_markers(path: Path):
+    markers = []
+    with path.open(newline="") as f:
+        for row in csv.DictReader(f):
+            markers.append(
+                (
+                    int(row["index"]),
+                    [
+                        float(row["x_phantom_meters"]),
+                        float(row["y_phantom_meters"]),
+                        float(row["z_phantom_meters"]),
+                    ],
+                )
+            )
+    if len(markers) < 3:
+        raise RuntimeError(f"Need at least 3 digital markers in {path}")
+    return markers
+
+
+def centroid(points):
+    return [sum(p[i] for p in points) / len(points) for i in range(3)]
+
+
+def fmt(v):
+    return "[" + ", ".join(f"{x:.9f}" for x in v) + "]"
+
+
+def candidate_yaml(translation, rpy, comment, stl_path="../assets/phantom_export/phantom_with_markers.stl", axis_sign=None):
+    if axis_sign is None:
+        axis_sign = [1.0, 1.0, 1.0]
+    return f"""# Generated by scripts/phantom_alignment_candidates.py
+# {comment}
+#
+# Convention:
+#   p_phantom_rigid_body = R_rpy * (stl_axis_sign * stl_scale * p_stl) + translation_m
+phantom_stl_alignment:
+  stl_path: "{stl_path}"
+  markers_csv: "../../assets/phantom_export/phantom_markers.csv"
+  stl_scale: 0.001
+  stl_axis_sign: {fmt(axis_sign)}
+  opacity: 1.0
+  draw_edges: false
+  align_marker_centroids_to_mocap: true
+  translation_m: {fmt(translation)}
+  rpy_rad: {fmt(rpy)}
+
+trajectory_display:
+  mocap_global_frame: true
+  break_distance_m: 0.035
+  static_phantom_reference_samples: 240
+  static_phantom_orientation_dot_min: 0.95
+
+transducer_footprint:
+  show: true
+  width_m: 0.032
+  short_side_m: 0.0225
+  translation_m: [0.0, 0.0, 0.0]
+
+probe_image_plane:
+  auto_size_from_pixels: true
+  width_m: 0.045
+  height_m: 0.035
+  translation_m: [0.0, 0.0, 0.0]
+  rpy_rad: [1.57079632679, 0.0, 0.0]
+  flip_lr: false
+  flip_ud: false
+  swap_axes: false
+
+probe_stl_reference:
+  stl_path: "../assets/probe/palhd3_export/palhd3_with_markers.stl"
+  stl_scale: 0.001
+"""
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--session", required=True, type=Path)
+    parser.add_argument("--phantom-body", default="2")
+    parser.add_argument(
+        "--digital-markers",
+        default=Path(__file__).resolve().parents[1]
+        / "assets"
+        / "phantom_export"
+        / "phantom_markers.csv",
+        type=Path,
+    )
+    parser.add_argument(
+        "--out-dir",
+        default=Path(__file__).resolve().parents[1] / "config" / "candidates",
+        type=Path,
+    )
+    parser.add_argument("--max-samples", default=200, type=int)
+    parser.add_argument(
+        "--axis-scan",
+        action="store_true",
+        help="Generate all signed axis permutation candidates instead of only the remembered mapping.",
+    )
+    parser.add_argument(
+        "--marker-assignment-scan",
+        action="store_true",
+        help="Generate the constrained 8 marker-assignment candidates: 4 quarter-turns plus 4 mirrored quarter-turns.",
+    )
+    parser.add_argument(
+        "--include-mirrors",
+        action="store_true",
+        help="With --axis-scan, also generate mirrored STL candidates using stl_axis_sign.",
+    )
+    args = parser.parse_args()
+
+    rows = load_phantom_rows(args.session, args.phantom_body, args.max_samples)
+    marker_count = round(mean(rows, "marker_count"))
+    t_rb = [mean(rows, "x"), mean(rows, "y"), mean(rows, "z")]
+    q_rb = [mean(rows, "qx"), mean(rows, "qy"), mean(rows, "qz"), mean(rows, "qw")]
+    mocap_centroid = [
+        mean(rows, "marker_centroid_x"),
+        mean(rows, "marker_centroid_y"),
+        mean(rows, "marker_centroid_z"),
+    ]
+
+    digital_markers = load_digital_markers(args.digital_markers)
+
+    r_rb_from_mocap = mt(q_to_r(q_rb))
+    if args.marker_assignment_scan:
+        axis_candidates = marker_assignment_matrices()
+    elif args.axis_scan:
+        axis_candidates = signed_permutation_matrices(args.include_mirrors)
+    else:
+        # User-provided axis mapping:
+        #   mocap z -> blender x, mocap y -> blender z, mocap x -> blender y.
+        # Therefore mocap_from_blender maps bx->mz, by->mx, bz->my.
+        axis_candidates = [
+            (
+                [[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]],
+                [1.0, 1.0, 1.0],
+                "remembered_mocap_from_blender",
+            )
+        ]
+
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    candidates = []
+    if args.marker_assignment_scan:
+        visible_sets = [(None, digital_markers)]
+    elif marker_count >= len(digital_markers):
+        visible_sets = [(None, digital_markers)]
+    else:
+        visible_sets = [
+            (missing_index, [m for m in digital_markers if m[0] != missing_index])
+            for missing_index, _ in digital_markers
+            if len(digital_markers) - 1 == marker_count
+        ]
+
+    for axis_index, (r_mocap_from_blender, axis_sign, axis_label) in enumerate(axis_candidates):
+        r_rb_from_stl = mm(r_rb_from_mocap, r_mocap_from_blender)
+        rpy = rpy_from_r(r_rb_from_stl)
+        for missing_index, marker_subset in visible_sets:
+            digital_centroid = centroid([p for _, p in marker_subset])
+            digital_centroid_signed = [
+                digital_centroid[i] * axis_sign[i] for i in range(3)
+            ]
+            global_translation = sub(
+                mocap_centroid, mv(r_mocap_from_blender, digital_centroid_signed)
+            )
+            translation = mv(r_rb_from_mocap, sub(global_translation, t_rb))
+            if missing_index is None:
+                base_name = "candidate_all_markers"
+                comment = f"Used all {len(marker_subset)} digital markers."
+            else:
+                base_name = f"candidate_missing_marker_{missing_index}"
+                comment = (
+                    f"Assumes OptiTrack saw {marker_count} markers and digital "
+                    f"Marker_{missing_index} was missing."
+                )
+            if args.axis_scan or args.marker_assignment_scan:
+                name = f"axis_{axis_index:02d}_{axis_label}_{base_name}.yaml"
+                comment = f"{comment} Axis candidate {axis_index}: {axis_label}, stl_axis_sign={fmt(axis_sign)}."
+            else:
+                name = base_name + ".yaml"
+            path = args.out_dir / name
+            stl_path = "../../assets/phantom_export/phantom_with_markers.stl"
+            path.write_text(candidate_yaml(translation, rpy, comment, stl_path, axis_sign))
+            candidates.append((path, translation, rpy, comment))
+
+    print(f"Read {len(rows)} phantom samples from {args.session}")
+    print(f"Average visible marker_count: {marker_count}")
+    print(f"Average mocap centroid: {fmt(mocap_centroid)}")
+    print(f"Generated {len(candidates)} candidate configs:")
+    for path, translation, rpy, comment in candidates:
+        print(f"- {path}")
+        print(f"  {comment}")
+        print(f"  translation_m: {fmt(translation)}")
+        print(f"  rpy_rad: {fmt(rpy)}")
+
+
+if __name__ == "__main__":
+    main()
