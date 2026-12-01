@@ -9,9 +9,7 @@ git clone --recurse-submodules https://github.com/idra-lab/Freehand_us_acquisiti
 cd Freehand_us_acquisition
 ```
 
-For an existing checkout, run `git submodule update --init --recursive`. The unchanged `mocap_msgs`, `librealsense`, and `open-h-embodiment` dependencies are submodules. Modified components are included directly; their upstream URLs and baseline commits are recorded in `vendor_sources.json`. Keep the license notices shipped with each component.
-
-Paths inside the alignment and IMU geometry YAML files are relative to the file containing them. The acquisition launch finds project calibration assets from its source or installed location; set `FREEHAND_US_ROOT` to the repository root if those assets are stored separately. Recordings default to the sibling `output` directory; override this with `dataset_output_root:=/path/to/recordings`. Historical source-file paths in calibration metadata document provenance and are not required to run acquisition.
+For an existing checkout, run `git submodule update --init --recursive`. The unchanged `mocap_msgs`, `librealsense`, and `open-h-embodiment` dependencies are submodules. Modified components are included directly; their upstream URLs and baseline commits are recorded in `vendor_sources.json`.
 
 ## Active modules
 
