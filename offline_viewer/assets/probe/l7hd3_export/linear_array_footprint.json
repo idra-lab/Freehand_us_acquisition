@@ -1,0 +1,7 @@
+{
+  "description": "Nominal CAD footprint from supplied build_l7.py",
+  "source_mesh": "l7hd3.stl",
+  "source_sha256": "9355d6865bdaf5837e3733e3fd9b05515d14c6c8f94dc43816404149a864d46e",
+  "width_mm": 41.2,
+  "short_side_mm": 7
+}

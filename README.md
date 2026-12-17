@@ -168,6 +168,20 @@ ros2 launch clarius_ros2 us_stream.launch.py \
 | `camera_auto_pointclouds:=false` | Skip automatic offline point-cloud generation when camera recording closes; generate clouds later if needed. |
 | `mocap_rigid_bodies_topic:=/rigid_bodies` | Read and record OptiTrack rigid bodies from this ROS topic. |
 
+To record with the L7 probe and the RealSense D405 together, run:
+
+```bash
+ros2 launch clarius_ros2 us_stream.launch.py camera_mode:=record l7:=true d405:=true
+```
+
+Use `l7:=true` to select the L7 probe geometry and `d405:=true` to use the D405 in the `d415` recording slot. Either option can be used independently. The D405 is detected automatically. To select a specific unit, pass `d405_serial_no:=<serial>`.
+
+To launch the cameras separately:
+
+```bash
+ros2 launch realsense_dual_camera dual_cameras.launch.py d405:=true
+```
+
 For the configured startup force tare, leave the probe **still, unloaded, and visible to OptiTrack**; start the Bota driver before launching the GUI. The viewer will be open automatically after finish the operation, then **freeze the probe, press Space to arm recording, and unfreeze**. 
 
  Generate the point clouds offline if camera_auto_pointclouds was set to false
@@ -204,6 +218,12 @@ python LeRobot_data_conversion/session_to_lerobot.py "$SESSION_DIR" \
   --output "$OUTPUT_DIR" \
   --task "Perform a freehand ultrasound sweep across the breast phantom" \
   --validate
+```
+
+To render a contact annotation video, pass the exported LeRobot session directory and the destination MP4:
+
+```bash
+python3 LeRobot_data_conversion/render_contact_video.py "$OUTPUT_DIR" contact.mp4
 ```
 
 ### LeRobot annotator
@@ -319,7 +339,9 @@ Additional flags for marker fitting:
 - `--mocap-only FILE.csv`: load the OptiTrack sample file for fitting
 - `--probe-only`: fit and display the probe without the phantom. Cannot be combined with `--phantom-only`
 - `--phantom-only`: fit and display the phantom without the probe
-- `--camera-only d415` or `--camera-only d435`: fit one camera mount from the mocap CSV
+- `--l7` selects the L7 geometry for marker fitting with `--mocap-only`. Session playback reads the probe model from the recording.
+- `--d405` selects the D405 as the first camera in the mocap viewer.
+- `--camera-only d405`, `--camera-only d415`, or `--camera-only d435` fits the selected camera mount from the mocap CSV. Add `--save` to save the fit.
 - `--correct-markers-offset`: refit marker centers from the capture before saving, accounting for mounting error as an offset of the marker centers
 
 ## 3. RealSense camera handeye calibration
@@ -392,3 +414,36 @@ For either sensor, after **Save** the bridge collects 200 fresh, stable OptiTrac
 
 
 
+
+### D405 on the D415 marker body
+
+The raised D405 assembly uses the D415 marker body (currently OptiTrack ID 11).
+Keep the ROS and dataset slot named `d415` for synchronized recordings. The
+session extrinsics identify the physical camera as `d405` and record its serial.
+The D435if retains its own slot and calibration.
+
+```bash
+# RGB calibration (default)
+ros2 launch optitrack_handeye d405.launch.py
+
+# Infrared calibration
+ros2 launch optitrack_handeye d405.launch.py calibration_sensor:=ir
+```
+
+Run the calibration launches separately from acquisition. Device discovery selects
+one D405, or set `d405_serial_no` for acquisition and `serial_no` for hand-eye.
+The hand-eye target defaults to body 12, while the camera uses the D415 body mapping.
+The acquisition saves the connected unit's factory camera geometry. Before hand-eye,
+a saved D405 marker fit locates the camera in OptiTrack using the factory optical TF.
+Without a saved fit, the session records factory-only status and the viewer can
+estimate placement from its recorded camera markers and nominal CAD optical origin.
+
+```bash
+./offline_viewer/build/offline_viewer --mocap-only "$CSV" --camera-only d405 --save
+./offline_viewer/build/offline_viewer --mocap-only "$CSV" --d405
+./offline_viewer/build/offline_viewer --session "$SESSION_DIR"
+```
+
+Use a CSV collected with the raised D405 assembly and the regular D415 body column.
+The first command saves the D405 fit under its own key. New recordings select the
+D405 CAD automatically on playback. Older D415 sessions keep their original CAD.

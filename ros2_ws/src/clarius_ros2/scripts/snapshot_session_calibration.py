@@ -43,6 +43,8 @@ def main():
         raise SystemExit(f"refusing to overwrite existing session calibration: {calibration}")
     calibration.mkdir(parents=True, exist_ok=True)
     document = yaml.safe_load(source.read_text())
+    assembly = Path(document.get("probe_stl_reference", {}).get("stl_path", ""))
+    model = "l7hd3" if assembly.name == "l7hd3_assembly.stl" else "palhd3"
     copied = {}
     replacements = []
     copy_reference(document, "phantom_stl_alignment", "markers_csv",
@@ -72,7 +74,6 @@ def main():
         value = document.get(section, {}).get("stl_path")
         if value:
             snapshot_text = snapshot_text.replace(str(value), str(resolve(source, value)))
-    output.write_text(snapshot_text)
     copied[output.name] = {"source": str(source)}
     if args.transforms:
         transforms = args.transforms.resolve()
@@ -96,15 +97,21 @@ def main():
                 target = calibration / name
                 shutil.copy2(payload, target)
                 copied[target.name] = {"source": str(payload)}
-        imu_geometry = transforms.parent / "clarius_imu_geometry.yaml"
+        imu_geometry = transforms.parent / ("clarius_imu_geometry_l7.yaml" if model == "l7hd3"
+                                            else "clarius_imu_geometry.yaml")
+        if model == "l7hd3" and not imu_geometry.is_file():
+            raise RuntimeError(f"missing L7 IMU geometry: {imu_geometry}")
         if imu_geometry.exists():
-            target = calibration / imu_geometry.name
+            target = calibration / "clarius_imu_geometry.yaml"
             geometry_text = imu_geometry.read_text()
             geometry_config = yaml.safe_load(geometry_text)
             for key in ("reference_mesh", "cage_mesh", "imu_frames_json"):
                 value = geometry_config.get(key)
                 if value:
-                    resolved = str(resolve(imu_geometry.resolve(), value))
+                    if model == "l7hd3":
+                        resolved = str(resolve(source, assembly).parent / Path(value).name)
+                    else:
+                        resolved = str(resolve(imu_geometry.resolve(), value))
                     geometry_text = geometry_text.replace(str(value), resolved)
                     geometry_config[key] = resolved
             target.write_text(geometry_text)
@@ -119,6 +126,8 @@ def main():
                     copied[target.name] = {
                         "source": str(report)}
                 imu_frames = Path(geometry_config.get("imu_frames_json", Path(cage_path).parent / "imu_frames.json"))
+                if model == "l7hd3" and not imu_frames.is_file():
+                    raise RuntimeError(f"missing L7 frame definitions: {imu_frames}")
                 if imu_frames.exists():
                     target = calibration / "imu_frames.json"
                     shutil.copy2(imu_frames, target)
@@ -126,11 +135,13 @@ def main():
                         "source": str(imu_frames)}
     manifest = {
         "schema_version": 1,
+        "probe_asset_model": model,
         "type": "immutable_acquisition_time_calibration_snapshot",
         "files": copied,
     }
     (calibration / "calibration_manifest.json").write_text(
         json.dumps(manifest, indent=2) + "\n")
+    output.write_text(snapshot_text)
     print(f"Calibration snapshot saved: {output}")
 
 

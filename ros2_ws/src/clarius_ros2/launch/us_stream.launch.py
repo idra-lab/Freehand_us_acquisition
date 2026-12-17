@@ -9,7 +9,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, Shutdown
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import PythonExpression
+from launch.substitutions import IfElseSubstitution, PythonExpression
 from launch_ros.actions import Node
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.parameter_descriptions import ParameterValue
@@ -162,11 +162,15 @@ def generate_launch_description():
     default_transforms_config = PathJoinSubstitution(
         [FindPackageShare("clarius_ros2"), "config", "transforms.yaml"]
     )
+    ld.add_action(DeclareLaunchArgument("l7", default_value="false", choices=["true", "false"],
+                                        description="Use the L7 probe geometry and marker fit."))
+    l7 = LaunchConfiguration("l7")
     #correct small errors, align phantom to virutal pahtnom with the offset on the markers applied
     ld.add_action(
         DeclareLaunchArgument(
             "offline_viewer_alignment_config",
-            default_value=str(project_root / "offline_viewer/config/phantom_alignment.yaml"),
+            default_value=IfElseSubstitution(l7, str(project_root / "offline_viewer/config/phantom_alignment_l7.yaml"),
+                                             str(project_root / "offline_viewer/config/phantom_alignment.yaml")),
             description=(
                 "Active saved fit used for tip/CAD geometry and copied into every "
                 "session at Start recording."
@@ -252,6 +256,8 @@ def generate_launch_description():
     )
     for name, default, description in (
         ("camera_namespace", "realsense", "Namespace shared by both RealSense nodes."),
+        ("d405", "false", "Use D405 on the first camera slot (OptiTrack body 11)."),
+        ("d405_serial_no", "", "D405 serial, empty to discover by model."),
         ("d415_serial_no", "217122061604", "D415 camera serial number (not ASIC serial)."),
         ("d435_serial_no", "250122073492", "D435if camera serial number (not ASIC serial); empty discovers one device."),
         ("d415_depth_profile", "x".join(map(str,capture_contract["cameras"]["d415"]["depth"])), "D415 depth stream profile."),
@@ -296,7 +302,7 @@ def generate_launch_description():
         ("declared_extended_fov", "",
          "Extended/trapezoidal field of view: on or off. Not readable from "
          "the SDK, and not implied by the frame metadata."),
-        ("declared_probe_model", "palhd3_linear",
+        ("declared_probe_model", IfElseSubstitution(l7, "l7hd3", "palhd3_linear"),
          "Operator-declared commercial probe model; not detected by SDK."),
         ("declared_focus_depth_mm", "-1.0",
          "Focus depth in mm; -1 leaves it unknown."),
@@ -528,6 +534,7 @@ def generate_launch_description():
         parameters=recorder_parameters + [{
             "camera_preview_enabled": ParameterValue(
                 PythonExpression(["'", camera_mode, "' != 'off'"]), value_type=bool),
+            "d405": ParameterValue(LaunchConfiguration("d405"), value_type=bool),
             "camera_preview_namespace": camera_namespace,
         }],
     )
@@ -580,6 +587,8 @@ def generate_launch_description():
         ),
         launch_arguments={
             "camera_namespace": camera_namespace,
+            "d405": LaunchConfiguration("d405"),
+            "d405_serial_no": LaunchConfiguration("d405_serial_no"),
             "d415_serial_no": LaunchConfiguration("d415_serial_no"),
             "d435_serial_no": LaunchConfiguration("d435_serial_no"),
             "enable_d415": LaunchConfiguration("enable_d415"),
@@ -604,6 +613,7 @@ def generate_launch_description():
             PythonExpression(["'", camera_mode, "' == 'record'"])
         ),
         parameters=[{
+            "d405": ParameterValue(LaunchConfiguration("d405"), value_type=bool),
             "auto_pointclouds": ParameterValue(LaunchConfiguration("camera_auto_pointclouds"), value_type=bool),
             "camera_namespace": camera_namespace,
             "session_topic": "/clarius/recording_session",

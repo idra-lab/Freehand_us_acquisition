@@ -37,7 +37,7 @@ class CameraBinding:
         self.model, self.serial = model, serial.lstrip('_')
         self.target_body, self.marker_frame = str(target_body), marker_frame
         mapping = json.loads((self.root/'calibration/cameras/optitrack_camera_mapping.json').read_text())
-        self.body = str(mapping[model])
+        self.body = str(mapping['d415' if model == 'd405' else model])
         self.source = (Path(source_dir) if source_dir else Path.home()/'.ros2/easy_handeye2/calibrations')/(model+'_optitrack_probe2'+('_ir' if sensor == 'ir' else '')+'.calib')
         # Never attribute a pre-existing saved calibration to a newly connected unit.
         self.baseline = digest(self.source.read_bytes()) if self.source.exists() else None

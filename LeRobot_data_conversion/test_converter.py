@@ -68,7 +68,7 @@ class Geometry(unittest.TestCase):
         episodes=timeline(rows,20,25)
         self.assertEqual([[r['index'] for r,t in e] for e in episodes],[[0,1,3,4]])
         self.assertEqual([action_is_valid(episodes[0],i,20) for i in range(4)],
-                         [True,False,True,False])
+                         [True,True,True,False])
         split = timeline(rows + [{'index':5,'stamp':10**18+1_000_000_000}],20,25)
         self.assertEqual(len(split), 2)
         self.assertFalse(action_is_valid(split[0], len(split[0])-1, 20))
@@ -82,7 +82,7 @@ class Geometry(unittest.TestCase):
         self.assertEqual([r['index'] for r,t in ep],[0,0,1,1,2])
         self.assertEqual([r['gap_filled'] for r,t in ep],[False,True,True,False,False])
         np.testing.assert_array_equal(np.diff([t for r,t in ep]),50_000_000)
-        self.assertEqual([action_is_valid(ep,i,20) for i in range(5)], [False,False,False,True,False])
+        self.assertEqual([action_is_valid(ep,i,20) for i in range(5)], [True,True,True,True,False])
         self.assertNotIn('gap_filled',rows[0])
         self.assertEqual(len(timeline(rows,20,25,0)), 2)
         split = timeline([rows[0],{'index':1,'stamp':10**18+300_000_000}],20,25,100)
@@ -101,7 +101,7 @@ class Geometry(unittest.TestCase):
             root=Path(td); session=root/'session'; session.mkdir()
             recorded_cli=root/'recorded_cli.py'
             recorded_cli.write_text('import sys\nsys.path.insert(0, '+repr(str(Path(__file__).parent))+')\nimport session_to_lerobot as m\nm.convert=m._convert_recorded\nif "--pointclouds" not in sys.argv: sys.argv.extend(["--pointclouds","auto"])\nm.main()\n')
-            (session/'session.json').write_text(json.dumps({'session_id':'20261125_141942_189','operator_id':'007','task_description':'Synthetic test','imaging_parameters':{'probe_info_from_sdk':{'elements':192}},'note':'synthetic integration fixture, not acquired data'}))
+            (session/'session.json').write_text(json.dumps({'session_id':'20261125_141942_189','operator_id':'007','task_description':'Synthetic test','imaging_parameters':{'probe_info_from_sdk':{'elements':192,'center_frequency_raw':10},'declared_by_operator':{'imaging_frequency_mhz':10}},'note':'synthetic integration fixture, not acquired data'}))
             frames=[]; poses=[]; forces=[]; imus=[]; assocs=[]
             bag=session/'realsense/raw_bag'; bag.parent.mkdir(parents=True)
             writer=rosbag2_py.SequentialWriter()
@@ -114,7 +114,8 @@ class Geometry(unittest.TestCase):
                 Image.fromarray(np.random.default_rng(i).integers(0,256,(32,48),dtype=np.uint8)).save(p)
                 frames.append(dict(frame_index=i,path=rel,ros_stamp_sec=ns//10**9,ros_stamp_nanosec=ns%10**9,clarius_timestamp_ns=i*50_000_000,width=48,height=32,encoding='mono8',dataset_valid=1,pixel_spacing_mm=0.1,microns_per_pixel=100,speed_of_sound_m_s=1490 if i else 0))
                 poses.append(dict(frame_index=i,role='probe',rigid_body_name='2',pose_valid=1,frame_synchronized_timestamp_ns=ns,x=i*0.001,y=0,z=0,qx=0,qy=0,qz=0,qw=1))
-                force=dict(frame_index=i,sample_count=2,contact_sample_count=2)
+                force=dict(frame_index=i,sample_count=2,contact_sample_count=2,
+                           contact_force_norm_mean_n=[2.0,1.5,2.0,float('nan'),2.0][i])
                 for a in 'xyz':
                     force[f'force_{a}_mean_n']=1; force[f'torque_{a}_mean_nm']=2
                     force[f'contact_force_{a}_mean_n']=3; force[f'contact_torque_{a}_mean_nm']=4
@@ -189,6 +190,7 @@ class Geometry(unittest.TestCase):
                     self.assertEqual(decoded.format, 'PNG')
                     with Image.open(session/frames[source_index]['path']) as original:
                         np.testing.assert_array_equal(np.asarray(decoded), np.asarray(original.convert('RGB')))
+            self.assertEqual(data['observation.meta.contact'],[1,0,0,0,1])
             np.testing.assert_allclose(data['observation.meta.force_torque'][0],[1,1,1,2,2,2])
             np.testing.assert_allclose(data['observation.meta.contact_force_torque'][0],[3,3,3,4,4,4])
             self.assertNotIn('observation.image_plane_pose', data)
@@ -271,6 +273,13 @@ class Geometry(unittest.TestCase):
             standardized=pq.read_table(next((final/'data').rglob('*.parquet'))).to_pydict()
             for key in ('observation.state','action','observation.meta.contact','timestamp','observation.meta.host_stamp_ns'):
                 np.testing.assert_array_equal(standardized[key],data[key])
+            for name, value in [('us_width_px',48),('us_height_px',32),('probe_elements',192)]:
+                key = 'observation.meta.' + name
+                self.assertEqual(standardized[key], [value]*len(standardized[key]))
+                self.assertEqual(final_info['features'][key]['info']['constant_value'], value)
+            self.assertNotIn('observation.meta.probe_center_frequency_raw', standardized)
+            self.assertEqual(final_info['clarius_imaging_parameters']['imaging_frequency_mhz'],10)
+            self.assertEqual(standardized['observation.meta.imaging_frequency_mhz'], [10.0]*5)
             np.testing.assert_allclose(standardized['observation.meta.imu_accel_gyro'][0],[0,1,0,0,2,0],atol=1e-6)
             np.testing.assert_allclose(standardized['observation.meta.magnetometer'][0],[0,3,0],atol=1e-6)
             np.testing.assert_allclose(standardized['observation.meta.imu_orientation'][0],[0,0,0,1])
@@ -341,7 +350,8 @@ class Geometry(unittest.TestCase):
             self.assertEqual(held_data['observation.meta.source_frame_index'],[0,0,3,3,4])
             self.assertEqual(held_data['observation.meta.gap_filled'],[0,1,1,0,0])
             self.assertEqual(held_data['observation.meta.repeated_frame'],[0,1,0,1,0])
-            self.assertEqual(held_data['observation.meta.action_valid'],[0,0,0,1,0])
+            self.assertEqual(held_data['observation.meta.action_valid'],[1,1,1,1,0])
+            np.testing.assert_array_equal(held_data['action'][:-1],held_data['observation.state'][1:])
             np.testing.assert_allclose(held_data['timestamp'],np.arange(5)/20)
             for i, source in ((1,0),(2,3)):
                 self.assertEqual(held_data['observation.images.ultrasound'][i]['bytes'],held_data['observation.images.ultrasound'][source]['bytes'])

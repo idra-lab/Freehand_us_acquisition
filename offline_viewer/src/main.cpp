@@ -256,6 +256,7 @@ struct GlScene {
 struct CameraCad {
   Pose calibrated_optical;
   Pose calibrated_ir;
+  bool nominal_optical = false;
   bool ir_in_world = true;
   std::string ir_calibration_status;
   bool optical_in_world = false;
@@ -273,6 +274,11 @@ struct CameraCad {
   std::set<std::string> ids;
 };
 std::array<CameraCad, 2> camera_cads;
+bool first_camera_is_d405 = false;
+std::string physicalCameraKey(size_t index) {
+  if (index == 1) return "d435";
+  return first_camera_is_d405 ? "d405" : "d415";
+}
 bool show_camera_cads = true;
 // Display controls only; never transform calibration coordinates.
 bool view_z_up = true;
@@ -290,6 +296,7 @@ struct Args {
   std::string multi_session_dir;
   std::string mocap_only_csv;
   bool mocap_only_requested = false;
+  bool l7 = false;
   std::string alignment_config;
   bool probe_only = false;
   bool phantom_only = false;
@@ -307,6 +314,7 @@ Quat quatFromRpy(const Vec3 &rpy);
 Vec3 rpyFromRzRyRx(const float r[3][3]);
 
 struct SceneOptions {
+  std::string probe_model = "palhd3";
   float stl_scale = 0.001f;
   Vec3 stl_axis_sign{1.0f, 1.0f, 1.0f};
   Vec3 stl_offset{0.0f, 0.0f, 0.0f};
@@ -867,24 +875,29 @@ loadSessionProbeRigidBodyName(const std::string &session_dir,
   return loadSessionRigidBodyName(session_dir, "probe", error);
 }
 
-void selectProbeAssetByRigidBodyName(const std::string &probe_id,
+std::filesystem::path probeDirectory(const std::string &root, const std::string &model) {
+  return std::filesystem::path(root) / "assets" / "probe" / (model + "_export");
+}
+
+void selectProbeAssetByRigidBodyName(const std::string &probe_id, const std::string &model,
                                      const std::string &asset_root,
                                      SceneOptions &options,
                                      std::string &probe_stl_path) {
   if (probe_id != "2") {
-    throw std::runtime_error("Only PAL_FINAL probe rigid body 2 is supported; got " + probe_id);
+    throw std::runtime_error("Only probe rigid body 2 is supported; got " + probe_id);
   }
-  const auto directory = std::filesystem::path(asset_root) / "assets" / "probe" / "palhd3_export";
-  probe_stl_path = (directory / "palhd3_assembly.stl").string();
-  options.probe_marker_frames_csv_path = (directory / "palhd3_frames.csv").string();
-  const auto corrected = directory / "palhd3_frames_corrected.csv";
+  options.probe_model = model;
+  const auto directory = probeDirectory(asset_root, model);
+  probe_stl_path = (directory / (model + "_assembly.stl")).string();
+  options.probe_marker_frames_csv_path = (directory / (model + "_frames.csv")).string();
+  const auto corrected = directory / (model + "_frames_corrected.csv");
   const auto baseline = directory / "mounting_baseline" / "palhd3_frames.csv";
   if (std::filesystem::exists(baseline)) options.probe_marker_frames_csv_path = baseline.string();
   if (std::filesystem::exists(corrected)) options.probe_marker_frames_csv_path = corrected.string();
-  options.probe_marker_mocap_indices = {1, 2, 3, 4, 5, 6};
+
   options.probe_stl_scale = 0.001f;
   std::string error;
-  if (!loadImuFramesJson((directory / "palhd3_frames.json").string(), options, error))
+  if (!loadImuFramesJson((directory / (model + "_frames.json")).string(), options, error))
     throw std::runtime_error(error);
   const auto footprint_path = directory / "linear_array_footprint.json";
   std::ifstream footprint_file(footprint_path);
@@ -898,9 +911,9 @@ void selectProbeAssetByRigidBodyName(const std::string &probe_id,
   options.transducer_short_m = static_cast<float>(short_mm*.001);
   const auto imu_to_cad = std::filesystem::weakly_canonical(asset_root).parent_path() /
       "calibration" / "clarius_imu" / "imu_to_cad.yaml";
-  if (!loadImuToCadYaml(imu_to_cad.string(), options, error))
+  if (model == "palhd3" && !loadImuToCadYaml(imu_to_cad.string(), options, error))
     std::cerr << "IMU-to-CAD: " << error << "\n";
-  std::cout << "Probe rigid body 2: PAL_FINAL local-mm assembly from " << directory << "\n";
+  std::cout << "Probe rigid body 2: local-mm assembly from " << directory << "\n";
 
 }
 
@@ -914,9 +927,22 @@ void selectProbeAssetForSession(const std::string &session_dir,
     throw std::runtime_error("Probe asset selection: " + error);
   }
   if (loadSessionRigidBodyName(session_dir, "phantom", error).value_or("") != "1")
-    throw std::runtime_error("PAL_FINAL requires phantom rigid body 1 in session metadata");
-  selectProbeAssetByRigidBodyName(*probe_id, asset_root, options,
+    throw std::runtime_error("Probe tracking requires phantom rigid body 1 in session metadata");
+  const auto calibration = std::filesystem::path(session_dir) / "calibration";
+  const auto manifest_path = calibration / "calibration_manifest.json";
+  std::string model = std::filesystem::path(probe_stl_path).filename() == "l7hd3_assembly.stl"
+      ? "l7hd3" : "palhd3";
+  if (std::filesystem::exists(manifest_path)) {
+    const auto recorded = YAML::LoadFile(manifest_path.string())["probe_asset_model"];
+    if (recorded) model = recorded.as<std::string>();
+  }
+  if (model != "l7hd3" && model != "palhd3")
+    throw std::runtime_error("Unknown session probe asset model: " + model);
+  selectProbeAssetByRigidBodyName(*probe_id, model, asset_root, options,
                                   probe_stl_path);
+  const auto frames = calibration / "imu_frames.json";
+  if (std::filesystem::exists(frames) && !loadImuFramesJson(frames.string(), options, error))
+    throw std::runtime_error(error);
   const std::filesystem::path snapshot =
       std::filesystem::path(session_dir) / "calibration" / "imu_to_cad.yaml";
   if (std::filesystem::exists(snapshot)) {
@@ -950,7 +976,7 @@ loadMocapCsvProbeRigidBodyName(const std::string &path, std::string &error) {
     if (getField(row, header, "probe_rigid_body_name") != "2" ||
         (header.count("phantom_rigid_body_name") &&
          getField(row, header, "phantom_rigid_body_name") != "1")) {
-      error = "PAL_FINAL requires phantom=1, probe=2 (no base) in every sample: " + path;
+      error = "Probe tracking requires phantom=1, probe=2 (no base) in every sample: " + path;
       return std::nullopt;
     }
     has_samples = true;
@@ -960,7 +986,7 @@ loadMocapCsvProbeRigidBodyName(const std::string &path, std::string &error) {
   return std::nullopt;
 }
 
-void selectProbeAssetForMocapCsv(const std::string &path,
+void selectProbeAssetForMocapCsv(const std::string &path, const std::string &model,
                                  const std::string &asset_root,
                                  SceneOptions &options,
                                  std::string &probe_stl_path) {
@@ -969,7 +995,8 @@ void selectProbeAssetForMocapCsv(const std::string &path,
   if (!probe_id) {
     throw std::runtime_error("Probe asset selection: " + error);
   }
-  selectProbeAssetByRigidBodyName(*probe_id, asset_root, options,
+  options.probe_marker_mocap_indices = {1, 2, 3, 4, 5, 6};
+  selectProbeAssetByRigidBodyName(*probe_id, model, asset_root, options,
                                   probe_stl_path);
 }
 
@@ -2134,7 +2161,7 @@ std::vector<DigitalMarker> loadDigitalMarkers(const std::string &path,
 }
 
 std::vector<Vec3> loadProbeMarkerFrames(const std::string &path,
-                                        size_t expected_marker_count,
+                                        size_t expected_marker_count, const std::string &model,
                                         std::string &error) {
   std::ifstream in(path);
   if (!in) {
@@ -2157,8 +2184,8 @@ std::vector<Vec3> loadProbeMarkerFrames(const std::string &path,
     if (header.count("coordinate_frame")) {
       if (getField(row, header, "category") != "marker" ||
           getField(row, header, "coordinate_frame") != "local") continue;
-      if (getField(row, header, "parent_frame") != "palhd3_local") {
-        error = "Expected palhd3_local marker coordinates: " + path;
+      if (getField(row, header, "parent_frame") != model + "_local") {
+        error = "Expected " + model + "_local marker coordinates: " + path;
         return {};
       }
       marker = {toFloat(getField(row, header, "x_mm")) * .001f,
@@ -3075,16 +3102,17 @@ bool loadStl(const std::string &path, Mesh &mesh, std::string &error) {
 
 // Display only probe and support; keep the complete export and marker frames intact.
 // Loading components at runtime preserves this choice across future CAD refreshes.
-bool loadProbeDisplayMesh(const std::string &assembly_path, Mesh &mesh, std::string &error) {
+bool loadProbeDisplayMesh(const std::string &assembly_path, const std::string &model, Mesh &mesh, std::string &error) {
   const auto directory = std::filesystem::path(assembly_path).parent_path();
+  const auto body = model + ".stl";
   Mesh probe, support;
-  if (!loadStl((directory / "palhd3.stl").string(), probe, error) ||
+  if (!loadStl((directory / body).string(), probe, error) ||
       !loadStl((directory / "support.stl").string(), support, error)) return false;
   mesh = std::move(probe);
   mesh.vertices.insert(mesh.vertices.end(), support.vertices.begin(), support.vertices.end());
   mesh.min = {std::min(mesh.min.x,support.min.x), std::min(mesh.min.y,support.min.y), std::min(mesh.min.z,support.min.z)};
   mesh.max = {std::max(mesh.max.x,support.max.x), std::max(mesh.max.y,support.max.y), std::max(mesh.max.z,support.max.z)};
-  std::cout << "Probe display: palhd3.stl + support.stl (stand hidden)\n";
+  std::cout << "Probe display: " << body << " + support.stl (stand hidden)\n";
   return true;
 }
 
@@ -3924,7 +3952,7 @@ bool saveAlignmentConfig(const std::string &path, const SceneOptions &options,
 
   out << "probe_image_plane:\n";
   out << "  reference_frame: " << options.plane_reference_frame << "\n";
-  out << "  calibration_file: \"" << portablePath(options.plane_calibration_file) << "\"\n";
+  if (!options.plane_calibration_file.empty()) out << "  calibration_file: \"" << portablePath(options.plane_calibration_file) << "\"\n";
   out << "  recovered_temporal_offset_s: " << options.plane_recovered_temporal_offset_s << "\n";
   if (!options.plane_original_calibration_file.empty())
     out << "  original_calibration_file: \"" << portablePath(options.plane_original_calibration_file) << "\"\n";
@@ -3934,9 +3962,9 @@ bool saveAlignmentConfig(const std::string &path, const SceneOptions &options,
       << "\n";
   out << "  width_m: " << options.plane_width_m << "\n";
   out << "  height_m: " << options.plane_height_m << "\n";
-  out << "  translation_m: " << yamlVec3(options.plane_offset_probe_m)
+  if (options.image_calibration_available) out << "  translation_m: " << yamlVec3(options.plane_offset_probe_m)
       << "\n";
-  out << "  rpy_rad: " << yamlVec3(options.plane_rpy_probe) << "\n";
+  if (options.image_calibration_available) out << "  rpy_rad: " << yamlVec3(options.plane_rpy_probe) << "\n";
   out << "  flip_lr: " << yamlBool(options.flip_lr) << "\n";
   out << "  flip_ud: " << yamlBool(options.flip_ud) << "\n";
   out << "  swap_axes: " << yamlBool(options.swap_axes) << "\n\n";
@@ -4932,8 +4960,8 @@ void fitCameraCads(const std::vector<Frame> &frames, const std::string &root,
   for (size_t index = 0; index < camera_cads.size(); ++index) {
     auto &camera = camera_cads[index];
     camera = CameraCad{};
-    if (!selected.empty() && selected != (index == 0 ? "d415" : "d435")) continue;
-    camera.name = index == 0 ? "D415" : "D435if";
+    if (!selected.empty() && selected != physicalCameraKey(index)) continue;
+    camera.name = index == 0 ? (first_camera_is_d405 ? "D405" : "D415") : "D435if";
     std::vector<Frame> observations;
     for (const auto &frame : frames) {
       const auto &obs = frame.cameras[index];
@@ -4952,8 +4980,8 @@ void fitCameraCads(const std::vector<Frame> &frames, const std::string &root,
       continue;
     }
     const auto directory = std::filesystem::path(root).parent_path() /
-        "ros2_ws/src/realsense_dual_camera/models/optitrack" / (index == 0 ? "d415" : "d435");
-    const std::string stem = index == 0 ? "camera_415" : "camera_435";
+        "ros2_ws/src/realsense_dual_camera/models/optitrack" / physicalCameraKey(index);
+    const std::string stem = "camera_" + physicalCameraKey(index).substr(1);
     const auto corrected_path = directory / (stem + "_frames_corrected.csv");
     const auto source_path = !correct && std::filesystem::exists(corrected_path)
         ? corrected_path : directory / (stem + "_frames.csv");
@@ -5008,6 +5036,12 @@ void fitCameraCads(const std::vector<Frame> &frames, const std::string &root,
     const auto mesh_path = index == 0 ? directory/(stem+"_rigid_body.stl")
         : directory.parent_path()/"d435if/camera_435if_rigid_body_10.stl";
     if (!loadStl(mesh_path.string(),camera.mesh,camera.error)) continue;
+    if (index == 0 && first_camera_is_d405) {
+      // The approved printable assembly is in millimetres. Viewer fits are in metres.
+      for (auto &v : camera.mesh.vertices) v = v * .001f;
+      camera.mesh.min = camera.mesh.min * .001f;
+      camera.mesh.max = camera.mesh.max * .001f;
+    }
   }
 }
 
@@ -5016,6 +5050,7 @@ void loadCameraOpticalCalibration(const std::string& path) {
   for(auto& camera : camera_cads) {
     camera.calibrated_optical = Pose{};
     camera.calibrated_ir = Pose{};
+    camera.nominal_optical = false;
     camera.ir_in_world = true;
     camera.ir_calibration_status = "No optional IR calibration saved in this session.";
     camera.optical_frame.clear();
@@ -5031,7 +5066,7 @@ void loadCameraOpticalCalibration(const std::string& path) {
   if(document["convention"].as<std::string>()!="parent_T_child; translation in metres; quaternion xyzw")
     throw std::runtime_error("Unsupported camera calibration convention");
   for(size_t i=0;i<camera_cads.size();++i) {
-    auto& camera=camera_cads[i];const std::string key=i==0?"d415":"d435";
+    auto& camera=camera_cads[i];const std::string key=physicalCameraKey(i);
     const auto entry=document["cameras"][key];if(!entry || !entry["reference_frame"]) continue;
     const auto frame=entry["reference_frame"].as<std::string>();
     if(frame!=key+"_depth_optical_frame") continue; // CAD link estimates are not optical calibrations.
@@ -5042,15 +5077,28 @@ void loadCameraOpticalCalibration(const std::string& path) {
     camera.require_live_tracking=marker_bound;
     if(in_world && (!entry["parent_frame"] || entry["parent_frame"].as<std::string>()!="map"))
       throw std::runtime_error("Fixed camera calibration must use raw OptiTrack map frame");
-    const auto transform=entry[in_world ? "world_T_reference_frame" : "rigid_body_T_reference_frame"];
-    const auto t=transform["translation_m"].as<std::vector<float>>();
-    const auto q=transform["quaternion_xyzw"].as<std::vector<float>>();
-    if(t.size()!=3 || q.size()!=4) throw std::runtime_error("Invalid optical calibration dimensions");
-    for(float x:t) if(!std::isfinite(x)) throw std::runtime_error("Invalid optical translation");
-    double norm=0;for(float x:q) norm+=x*x;
-    if(!std::isfinite(norm) || std::abs(norm-1)>.02) throw std::runtime_error("Invalid optical quaternion");
-    camera.calibrated_optical.p={t[0],t[1],t[2]};camera.calibrated_optical.q={q[0],q[1],q[2],q[3]};
-    camera.calibrated_optical.valid=true;camera.optical_frame=frame;camera.optical_in_world=in_world;
+    if (key == "d405" && entry["calibration_mode"].as<std::string>("") == "factory_only") {
+      // The SDK relates the imagers. CAD and the tracked markers locate them in the world.
+      if (camera.fit.valid && camera.error.empty()) {
+        const auto rb_q_mesh = quatFromRpy(camera.fit.rpy_rad);
+        camera.calibrated_optical = {true,
+          camera.fit.translation_m + rotate(rb_q_mesh, {.009f, 0, -.0038f}),
+          multiply(rb_q_mesh, {0, 0, 1, 0})};
+        camera.nominal_optical = true;
+        camera.optical_frame = frame;
+      }
+    } else {
+      const auto transform=entry[in_world ? "world_T_reference_frame" : "rigid_body_T_reference_frame"];
+      const auto t=transform["translation_m"].as<std::vector<float>>();
+      const auto q=transform["quaternion_xyzw"].as<std::vector<float>>();
+      if(t.size()!=3 || q.size()!=4) throw std::runtime_error("Invalid optical calibration dimensions");
+      for(float x:t) if(!std::isfinite(x)) throw std::runtime_error("Invalid optical translation");
+      double norm=0;for(float x:q) norm+=x*x;
+      if(!std::isfinite(norm) || std::abs(norm-1)>.02) throw std::runtime_error("Invalid optical quaternion");
+      camera.calibrated_optical.p={t[0],t[1],t[2]};camera.calibrated_optical.q={q[0],q[1],q[2],q[3]};
+      camera.calibrated_optical.valid=true;camera.optical_frame=frame;camera.optical_in_world=in_world;
+      camera.nominal_optical = entry["calibration_mode"].as<std::string>("") == "cad_factory";
+    }
     // An optional IR result is isolated from the required RGB calibration.
     if(const auto ir=entry["optional_ir_calibration"]) {
       try {
@@ -5131,7 +5179,7 @@ bool saveCameraFits(const std::string &output, const std::string &root,
       const auto &camera=camera_cads[i];
       if (!camera.present) continue;
       if (!camera.fit.valid || !camera.error.empty()) throw std::runtime_error(camera.name+": rejected camera fit");
-      const std::string key=i==0 ? "d415" : "d435";
+      const std::string key=physicalCameraKey(i);
       const auto t=geometry["cameras"][key]["mesh_to_link_translation_m"].as<std::vector<float>>();
       if (t.size()!=3) throw std::runtime_error("invalid mesh-to-link translation");
       // RB_T_link = RB_T_mesh * inverse(link_T_mesh).
@@ -7832,12 +7880,13 @@ bool loadMultiSessionLayer(const std::string &session_dir,
   if (std::filesystem::exists(snapshot_probe_markers))
     layer.options.probe_marker_frames_csv_path = snapshot_probe_markers;
   std::string mesh_error;
-  if (!loadProbeDisplayMesh(probe_stl_path, layer.probe_mesh, mesh_error)) {
+  if (!loadProbeDisplayMesh(probe_stl_path, layer.options.probe_model, layer.probe_mesh, mesh_error)) {
     std::cerr << "Multi-session: " << mesh_error << "\n";
   }
   layer.options.probe_marker_frames = loadProbeMarkerFrames(
       layer.options.probe_marker_frames_csv_path,
-      layer.options.probe_marker_mocap_indices.size(), mesh_error);
+      layer.options.probe_marker_mocap_indices.size(),
+      layer.options.probe_model, mesh_error);
 
   const Vec3 tip = layer.options.probe_tip_in_probe_marker;
   const Quat frame_correction =
@@ -7904,6 +7953,9 @@ Args parseArgs(int argc, char **argv) {
       args.mocap_only_requested = true;
       if (i + 1 < argc && std::string(argv[i + 1]).rfind("--", 0) != 0)
         args.mocap_only_csv = argv[++i];
+    } else if (key == "--l7") {
+      args.l7 = true;
+      args.alignment_config = (std::filesystem::path(root) / "config/phantom_alignment_l7.yaml").string();
     } else if (key == "--probe-only") {
       args.probe_only = true;
     } else if (key == "--phantom-marker-order") {
@@ -7922,10 +7974,13 @@ Args parseArgs(int argc, char **argv) {
       args.phantom_only = true;
     } else if (key == "--save") {
       args.save_alignment = true;
+    } else if (key == "--d405") {
+      first_camera_is_d405 = true;
     } else if (key == "--camera-only" && i + 1 < argc) {
       args.camera_only = argv[++i];
-      if (args.camera_only != "d415" && args.camera_only != "d435")
-        throw std::runtime_error("--camera-only expects d415 or d435");
+      if (args.camera_only == "d405") first_camera_is_d405 = true;
+      if (args.camera_only != "d405" && args.camera_only != "d415" && args.camera_only != "d435")
+        throw std::runtime_error("--camera-only expects d405, d415 or d435");
     } else if (key == "--correct-markers-offset") {
       args.correct_marker_offsets = true;
     } else if (key == "--bota") {
@@ -8150,6 +8205,23 @@ int runViewer(int argc, char **argv) {
       args.mocap_only_csv = default_csv.string();
   }
   const bool mocap_only = !args.mocap_only_csv.empty();
+  if (args.l7 && !mocap_only)
+    throw std::runtime_error("--l7 selects marker-fit geometry; playback reads the recorded probe model.");
+  const std::string fit_model = args.l7 ? "l7hd3" : "palhd3";
+  const auto fit_assets = probeDirectory(executableRoot(argv[0]), fit_model);
+  const auto fit_frames = fit_assets / (fit_model + "_frames.csv");
+  if (first_camera_is_d405 && args.camera_only == "d415")
+    throw std::runtime_error("--d405 conflicts with --camera-only d415");
+  if (!mocap_only && !args.session_dir.empty()) {
+    const auto metadata = std::filesystem::path(args.session_dir)/"realsense/optitrack_extrinsics.yaml";
+    if (std::filesystem::exists(metadata)) {
+      const auto cams = YAML::LoadFile(metadata.string())["cameras"];
+      const bool d405 = cams && static_cast<bool>(cams["d405"]);
+      if (first_camera_is_d405 && cams && cams["d415"] && !d405)
+        throw std::runtime_error("Session records a D415; --d405 conflicts with its calibration");
+      first_camera_is_d405 = first_camera_is_d405 || d405;
+    }
+  }
   configureForcePlaybackOverride(executableRoot(argv[0]), args.session_dir);
   const bool probe_only = args.probe_only;
   const bool phantom_only = args.phantom_only;
@@ -8179,7 +8251,7 @@ int runViewer(int argc, char **argv) {
                  "   or: offline_viewer --multi-session PARENT_DIR "
                  "\n"
                  "   or: offline_viewer --mocap-only MOCAP_CSV "
-                 "[--probe-only|--phantom-only|--camera-only d415|d435] "
+                 "[--d405] [--l7] [--probe-only|--phantom-only|--camera-only d405|d415|d435] "
                  "[--correct-markers-offset] [--phantom-marker-order IDS] [--save]\n";
     return 1;
   }
@@ -8211,6 +8283,7 @@ int runViewer(int argc, char **argv) {
   const std::string configured_probe_marker_frames =
       scene_options.probe_marker_frames_csv_path;
   if (mocap_only) {
+    scene_options.probe_model = fit_model;
     // A CAD-to-phantom-rigid-body calibration must be expressed in the
     // phantom RB frame, not in the world pose stored by an older calibration
     // capture.  Anchor both calibration CSV playback and session playback to
@@ -8222,7 +8295,7 @@ int runViewer(int argc, char **argv) {
     if (!loadMocapCsvProbeRigidBodyName(args.mocap_only_csv, id_error))
       throw std::runtime_error(id_error);
     if (!phantom_only)
-      selectProbeAssetForMocapCsv(args.mocap_only_csv, executableRoot(argv[0]),
+      selectProbeAssetForMocapCsv(args.mocap_only_csv, fit_model, executableRoot(argv[0]),
                                   scene_options, probe_stl_path);
   } else {
     selectProbeAssetForSession(args.session_dir, executableRoot(argv[0]),
@@ -8241,8 +8314,7 @@ int runViewer(int argc, char **argv) {
       std::cerr << "--correct-markers-offset requires --mocap-only.\n";
       return 1;
     }
-    const auto baseline = std::filesystem::path(executableRoot(argv[0])) /
-        "assets/probe/palhd3_export/mounting_baseline/palhd3_frames.csv";
+    const auto baseline = fit_assets / "mounting_baseline" / "palhd3_frames.csv";
     if (!std::filesystem::exists(baseline)) {
       std::cerr << "Protected probe mounting baseline is missing: " << baseline << "\n";
       return 1;
@@ -8275,14 +8347,14 @@ int runViewer(int argc, char **argv) {
   }
   if (probe_stl_path.empty()) {
     probe_stl_path =
-        (std::filesystem::path(executableRoot(argv[0])) / "assets" / "probe" /
-         "palhd3_export" / "palhd3_assembly.stl")
+        (probeDirectory(executableRoot(argv[0]), scene_options.probe_model) /
+         (scene_options.probe_model + "_assembly.stl"))
             .string();
   }
   if (scene_options.probe_marker_frames_csv_path.empty()) {
     scene_options.probe_marker_frames_csv_path =
         (std::filesystem::path(probe_stl_path).parent_path() /
-         "palhd3_frames.csv")
+         (scene_options.probe_model + "_frames.csv"))
             .string();
   }
   if (scene_options.markers_csv_path.empty()) {
@@ -8397,7 +8469,7 @@ int runViewer(int argc, char **argv) {
       fitCameraCads(frames, executableRoot(argv[0]), args.camera_only,
                     args.correct_marker_offsets, args.save_alignment);
       printCameraFits();
-      const auto &camera = camera_cads[args.camera_only == "d415" ? 0 : 1];
+      const auto &camera = camera_cads[args.camera_only == "d435" ? 1 : 0];
       if (!camera.present || !camera.fit.valid || !camera.error.empty()) return 1;
       if (args.save_alignment) {
         if (args.camera_extrinsics_config.empty())
@@ -8768,7 +8840,7 @@ int runViewer(int argc, char **argv) {
   }
   Mesh probe_mesh;
   error.clear();
-  if (!loadProbeDisplayMesh(probe_stl_path, probe_mesh, error)) {
+  if (!loadProbeDisplayMesh(probe_stl_path, scene_options.probe_model, probe_mesh, error)) {
     std::cerr << error << std::endl;
   }
   Mesh bota_mesh;
@@ -8777,7 +8849,8 @@ int runViewer(int argc, char **argv) {
   if (!phantom_only) {
     probe_marker_frames = loadProbeMarkerFrames(
         scene_options.probe_marker_frames_csv_path,
-        scene_options.probe_marker_mocap_indices.size(), error);
+        scene_options.probe_marker_mocap_indices.size(),
+        scene_options.probe_model, error);
     if (!error.empty()) {
       std::cerr << error << std::endl;
       return 1;
@@ -8868,19 +8941,17 @@ int runViewer(int argc, char **argv) {
                 scene_options.probe_marker_frames_csv_path,
                 probe_marker_frames, tracked_probe_markers, probe_marker_fit,
                 save_message, multi_fit.used,
-                (std::filesystem::path(executableRoot(argv[0])) /
-                 "assets/probe/palhd3_export/palhd3_frames.csv").string())) {
+                fit_frames.string())) {
           std::cerr << save_message << "\n";
           return 1;
         }
         std::cout << save_message << "\n";
-        const auto original = std::filesystem::path(executableRoot(argv[0])) /
-            "assets/probe/palhd3_export/palhd3_frames.csv";
+        const auto original = fit_frames;
         scene_options.probe_marker_frames_csv_path =
             (original.parent_path() / (original.stem().string() + "_corrected.csv")).string();
       }
     } else {
-      std::cerr << "PAL_FINAL calibration failed: requires >=10 accepted distinct frames, with RMSE < "
+      std::cerr << "Probe calibration failed: requires >=10 accepted distinct frames, with RMSE < "
                 << probe_fit_rmse_limit_m * 1000.0 << " mm. "
                 << multi_fit.complete << " complete six-marker observations; "
                 << multi_fit.rigid_rejected << " rejected by rigid fitting.\n";
@@ -9462,6 +9533,7 @@ int runViewer(int argc, char **argv) {
       std::cout<<std::fixed<<std::setprecision(2);
       const double limit=args.correct_marker_offsets ? .005 : .003;
       printFitTerminalSummary(phantom_summary,limit);
+      if (probe_summary.requested) std::cout << "Probe model: " << fit_model << "\n";
       printFitTerminalSummary(probe_summary,limit);
       printCameraFits();
       if (args.save_alignment && !calibration_failed && !args.camera_extrinsics_config.empty())

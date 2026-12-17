@@ -16,6 +16,7 @@ import subprocess
 import struct
 from pathlib import Path
 
+import clarius_export_metadata as clarius
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -137,7 +138,7 @@ def build(src, acquisition, dest, tf_path=None, include_pointclouds=True):
     for key in ('action', 'observation.state'):
         features[key]['info'] = dict(frame='optitrack_world', body_frame='probe_rigid_body',
             position_unit='m', quaternion_order='xyzw', gripper_value=0,
-            semantics='Next measured probe pose' if key == 'action' else 'Measured probe pose')
+            semantics='Probe pose of the next exported row in the same episode' if key == 'action' else 'Measured probe pose')
     features['observation.images.ultrasound'].setdefault('info', {})['frame'] = 'us_image_center'
     for v in features.values():
         v['shape'] = tuple(v['shape'])
@@ -151,7 +152,10 @@ def build(src, acquisition, dest, tf_path=None, include_pointclouds=True):
     extr = yaml.safe_load((acquisition/'realsense/optitrack_extrinsics.yaml').read_text())['cameras'] if cameras else {}
     uscal = json.loads((acquisition/'calibration/probe_image_plane_calibration.json').read_text())
     us_matrix = np.array(uscal['matrix']); us_matrix[:3, 3] /= 1000
-    constants = {}
+    session_file = acquisition/'session.json'
+    session_metadata = json.loads(session_file.read_text()) if session_file.exists() else {}
+    constants = clarius.probe_values(session_metadata)
+    features.update(clarius.extra_features(constants))
     def numeric(key, values, description, **details):
         a = np.asarray(values, dtype=np.float32).reshape(-1)
         constants[key] = a.tolist()
@@ -251,6 +255,8 @@ def build(src, acquisition, dest, tf_path=None, include_pointclouds=True):
                         out[key+'_sensor'] = measured.tolist()
                         out[key] = np.r_[world_force @ measured[:3], world_force @ measured[3:]].tolist()
                     us = us_frames[original['source_frame_index']]
+                    for name, column in clarius.DIMENSIONS.items():
+                        out[clarius.PREFIX + name] = int(us[column])
                     out['observation.meta.us_depth_mm'] = float(us['height'])*float(us['microns_per_pixel'])/1000
                     out['observation.meta.world_from_probe']=wp.reshape(-1).tolist()
                     out['observation.meta.world_from_us_image']=(wp@us_matrix).reshape(-1).tolist()
@@ -358,6 +364,7 @@ def build(src, acquisition, dest, tf_path=None, include_pointclouds=True):
                 distortion_coeffs=c['D'])
     (dest/'meta/calibration').mkdir(exist_ok=True)
     (dest/'meta/calibration/camera_intrinsics.json').write_text(json.dumps(intrinsics, indent=2)+'\n')
+    info['clarius_imaging_parameters'] = clarius.describe(features, stats)
     (dest/'meta/info.json').write_text(json.dumps(info,indent=2)+'\n')
     (dest/'meta/stats.json').write_text(json.dumps(stats,indent=2)+'\n')
     if include_pointclouds:

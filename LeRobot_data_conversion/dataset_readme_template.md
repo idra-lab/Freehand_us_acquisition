@@ -77,7 +77,7 @@ None
 
 | Type | Model/Details |
 | :--- | :--- |
-| **Primary Camera** | PALHD3 linear array, Ultrasound, B-mode, 1280×720 @ 29 fps |
+| **Primary Camera** | PALHD3 linear array, Ultrasound, B-mode, 1280×720 @ 29 fps , 10Mhz |
 | **Room/3rd Person Camera** | RealSense D415 and D435if, RGB-D, 1280 × 720 @ 29 fps |
 | **Force/Torque Sensor** | BOTA SensONE 100 Hz |
 | **Other** | OptiTrack MOTIVE 2.2.0 120 Hz; Clarius ST LSM6DS0 accelerometer/gyroscope and ST LIS2MDL magnetometer |

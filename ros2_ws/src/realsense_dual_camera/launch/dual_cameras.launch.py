@@ -8,8 +8,8 @@ from ament_index_python.packages import get_package_share_directory
 
 # Keep the recorded d435 slot/frame names. D435if shares PID 0B3A with
 # D435i and librealsense 2.59.2 reports it as D435I.
-DEVICE_TYPES = {"d415": "d415", "d435": "d435i(f)?$"}
-DEVICE_NAMES = {"d415": {"D415"}, "d435": {"D435I", "D435IF"}}
+DEVICE_TYPES = {"d405": "d405$", "d415": "d415", "d435": "d435i(f)?$"}
+DEVICE_NAMES = {"d405": {"D405"}, "d415": {"D415"}, "d435": {"D435I", "D435IF"}}
 
 def _contract():
     path = Path(os.environ.get("REALSENSE_CAPTURE_CONFIG", str(Path(get_package_share_directory("realsense_dual_camera")) / "config/capture_contract.json")))
@@ -94,8 +94,10 @@ def _camera_node(context, model, device_type):
             "depth_module.enable_auto_exposure": sensor["auto_exposure"],
             "depth_module.exposure": int(sensor["exposure_us"]),
             "depth_module.gain": int(sensor["gain"]),
-            "depth_module.laser_power": float(sensor["laser_power"]),
-            "depth_module.emitter_enabled": sensor["emitter_enabled"],
+            **({"depth_module.color_profile": LaunchConfiguration("d415_color_profile"),
+                "depth_module.color_format": "RGB8"} if device_type == DEVICE_TYPES["d405"] else {
+                "depth_module.laser_power": float(sensor["laser_power"]),
+                "depth_module.emitter_enabled": sensor["emitter_enabled"]}),
             "rgb_camera.enable_auto_exposure": sensor["color_auto_exposure"],
             "rgb_camera.enable_auto_white_balance": sensor["color_auto_white_balance"],
             "spatial_filter.enable": contract["spatial_filter"],
@@ -192,6 +194,9 @@ def _launch_cameras(context):
     d435_serial = _serial_for_driver(
         LaunchConfiguration("d435_serial_no").perform(context)
     )
+    substitute = IfCondition(LaunchConfiguration("d405")).evaluate(context)
+    if substitute:
+        d415_serial = _serial_for_driver(LaunchConfiguration("d405_serial_no").perform(context))
     if d415_serial and d435_serial and d415_serial == d435_serial:
         raise RuntimeError("D415 and D435if must not use the same serial number")
 
@@ -201,15 +206,18 @@ def _launch_cameras(context):
     # driver to the verified serial even when the user selected by model.
     devices = _sdk_devices() if enabled else []
     for model in enabled:
-        serial = _require_usb3(model, LaunchConfiguration(f"{model}_serial_no").perform(context), sdk_devices=devices)
+        physical = "d405" if model == "d415" and substitute else model
+        serial = _require_usb3(physical, LaunchConfiguration(f"{physical}_serial_no").perform(context), sdk_devices=devices)
         context.launch_configurations[f"{model}_serial_no"] = serial
-    return [_camera_node(context, model, DEVICE_TYPES[model])
+    return [_camera_node(context, model, DEVICE_TYPES["d405" if model == "d415" and substitute else model])
             for model in enabled]
 
 
 def generate_launch_description():
     contract = _contract()
     arguments = [
+        DeclareLaunchArgument("d405", default_value="false"),
+        DeclareLaunchArgument("d405_serial_no", default_value=""),
         DeclareLaunchArgument(
             "camera_namespace",
             default_value="realsense",

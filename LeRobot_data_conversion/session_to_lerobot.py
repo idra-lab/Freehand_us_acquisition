@@ -22,7 +22,7 @@ from force_source import resolve_force_source, force_provenance
 PROJECT = Path(__file__).resolve().parents[1]
 UPSTREAM = PROJECT / 'third_party/open-h-embodiment'
 sys.path.insert(0, str(PROJECT/'ros2_ws/src/clarius_ros2/scripts'))
-from contact_labels import session_contact, POLICY as CONTACT_POLICY
+from export_contact import ExportContact, POLICY as CONTACT_POLICY, force_class, right_neighbors
 SESSIONS_ROOT = PROJECT.parent / 'output'
 POSE = ['x', 'y', 'z', 'qx', 'qy', 'qz', 'qw']
 WRENCH = [f'force_{a}_mean_n' for a in 'xyz'] + [f'torque_{a}_mean_nm' for a in 'xyz']
@@ -78,7 +78,6 @@ def inspect(session):
     mapping = indexed(session / 'synchronization/frame_time_mapping.csv')
     mocap = {int(r['frame_index']): r for r in rows(session / 'mocap/rigid_bodies_by_frame.csv') if r['role'] == 'probe'}
     force = indexed(resolve_force_source(session)['directory'] / 'force_by_frame.csv')
-    contact_labels = session_contact(session, resolve_force_source(session)['directory']/'force_by_frame.csv')
     imu = indexed(session / 'imu/imu_by_frame.csv')
     cameras = indexed(session / 'synchronization/realsense_by_frame.csv')
     accepted, rejected = [], {}
@@ -112,7 +111,7 @@ def inspect(session):
         if not ts or tm.get('clock_mapping_valid', '1') != '1':
             reject('missing_valid_association_time'); continue
         # Preserve recorded quaternion components; Rotation normalizes only for derived actions.
-        accepted.append(dict(index=i, contact_label=contact_labels.get(i, -1), stamp=int(ts), frame=f, pose=p, body=m['rigid_body_name'], force=force.get(i, {}), imu=imu.get(i, {}), cameras=cameras.get(i, {})))
+        accepted.append(dict(index=i, stamp=int(ts), frame=f, pose=p, body=m['rigid_body_name'], force=force.get(i, {}), imu=imu.get(i, {}), cameras=cameras.get(i, {})))
     stamps = np.array([r['stamp'] for r in accepted], dtype=np.int64)
     if len(stamps) > 1 and np.any(np.diff(stamps) <= 0):
         raise ValueError('Source association timestamps must be strictly increasing; repair acquisition mapping first')
@@ -157,15 +156,8 @@ def timeline(records, fps, tolerance_ms, max_repeat_ms=68):
 
 
 def action_is_valid(episode, index, fps):
-    """Do not turn omitted observations into a measured one-step action."""
-    if index + 1 == len(episode):
-        return False
-    current, target = episode[index]
-    following, next_target = episode[index + 1]
-    return (not current.get('gap_filled', False) and
-            not following.get('gap_filled', False) and
-            next_target - target <= round(1e9 / fps) + 1 and
-            following['index'] - current['index'] == 1)
+    """The target is the next exported row in the same episode."""
+    return index + 1 < len(episode)
 
 
 def read_us(session, row):
@@ -363,7 +355,7 @@ def write_metadata(session, out, episodes, session_metadata):
     metadata = {'schema_version':1, 'session_metadata':session_metadata,
         'acquisition_method': 'freehand acquisition',
         'robot_commands_recorded': False,
-        'action_source': 'derived next measured probe pose; not a robot command',
+        'action_source': 'derived next exported probe pose; not a robot command',
         'image_plane_calibration': image_plane_calibration,
         'imaging_parameters':session_metadata.get('imaging_parameters'),
         'sound_speed':{'recorded_values':sound, 'dataset_feature':'observation.meta.speed_of_sound_m_s',
@@ -539,9 +531,12 @@ def _convert_recorded(args):
             return save_episode_metadata(episode_index, episode_length, episode_tasks, stats, episode_metadata)
         ds.meta.save_episode = save_typed_episode_metadata
         (out/'CONVERSION_INCOMPLETE').write_text('Do not use until conversion finishes successfully.\n')
+        contact_counts = {str(v): 0 for v in (-1, 0, 1)}
         manifest = []
         for ep_id, ep in enumerate(tqdm(episodes, desc="Episodes", unit="episode")):
             previous = None
+            contact_tracker = ExportContact()
+            neighbors = right_neighbors([force_class(row['force']) for row, _ in ep])
             for j, (r, target) in enumerate(tqdm(ep, desc=f"Episode {ep_id + 1} frames", unit="frame", leave=False)):
                 f = r['frame']; force = vector(r['force'], WRENCH)
                 if int(r['force'].get('sample_count') or 0) <= 0: force = None
@@ -551,6 +546,8 @@ def _convert_recorded(args):
                 def scalar(x, dtype='int64'): return np.array([x], dtype=dtype)
                 valid_action = action_is_valid(ep, j, fps)
                 us_pixels = read_us(session, f)
+                contact_label = contact_tracker.label(r['force'], us_pixels, neighbors.get(j, -1))
+                contact_counts[str(contact_label)] += 1
                 us_video_pixels = np.pad(us_pixels, ((0, us_pixels.shape[0] % 2),
                     (0, us_pixels.shape[1] % 2), (0, 0)), mode='edge')
                 frame = {'observation.images.ultrasound': us_pixels,
@@ -571,7 +568,7 @@ def _convert_recorded(args):
                     'observation.meta.action_valid': scalar(valid_action),
                     'observation.meta.repeated_frame': scalar(previous == r['index']),
                     'observation.meta.gap_filled': scalar(r['gap_filled']),
-                    'observation.meta.contact': scalar(r['contact_label']),
+                    'observation.meta.contact': scalar(contact_label),
                     'observation.meta.force_torque': force if force is not None else np.zeros(6,np.float32),
                     'observation.meta.force_valid': scalar(force is not None),
                     'observation.meta.contact_force_torque': contact if contact is not None else np.zeros(6,np.float32),
@@ -645,10 +642,10 @@ def _convert_recorded(args):
             episode_policy='split input session at unfillable fixed-grid slots', chunking='LeRobot defaults',
             tolerance_ms=tolerance, max_repeat_ms=max_repeat,
             gap_filled_frames=sum(r['gap_filled'] for ep in episodes for r,_ in ep),
-            contact_labeling={'policy': CONTACT_POLICY, 'counts': {str(v): sum(r['contact_label']==v for ep in episodes for r,_ in ep) for v in (-1,0,1)}},
+            contact_labeling={'policy': CONTACT_POLICY, 'counts': contact_counts},
             incomplete_test_export=args.allow_incomplete,
             resampling='nearest synchronized observation bundle on a fixed-rate grid; substitutions beyond tolerance up to max_repeat_ms absolute offset are marked gap_filled; unfillable slots split episodes; original timing retained',
-            state_frame='OptiTrack world', state_origin='recorded probe rigid-body origin', action='next measured absolute probe rigid-body pose in OptiTrack world, metres and quaternion xyzw, gripper=0 (not applicable); derived target, not a robot command; invalid and final actions hold current pose with action_valid=0',
+            state_frame='OptiTrack world', state_origin='recorded probe rigid-body origin', action='next exported absolute probe rigid-body pose in OptiTrack world, metres and quaternion xyzw, gripper=0 (not applicable); derived target, not a robot command; episode-final actions hold current pose with action_valid=0',
             missing_sensor_policy='zero placeholders with explicit validity masks; never interpret invalid values as measurements')
         if args.camera_associations:
             timing_path = args.camera_associations.with_suffix('.timing.json')

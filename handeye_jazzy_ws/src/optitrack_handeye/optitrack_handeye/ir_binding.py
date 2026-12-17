@@ -29,7 +29,7 @@ def make_ir_mount(model, serial, body, raw, reference, evidence):
     from .auto_binding import matrix, packed
     data = yaml.safe_load(raw)
     params = data['parameters']
-    if (model not in ('d415', 'd435') or params.get('name') != model+'_optitrack_probe2_ir'
+    if (model not in ('d405', 'd415', 'd435') or params.get('name') != model+'_optitrack_probe2_ir'
             or params.get('calibration_type') != 'eye_on_base'
             or params.get('robot_base_frame') != 'map'
             or params.get('tracking_base_frame') != model+'_infra1_optical_frame'):

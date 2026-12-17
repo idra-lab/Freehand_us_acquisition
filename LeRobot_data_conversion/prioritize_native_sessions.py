@@ -8,7 +8,7 @@ ADOPTED={'session_001_operator_004':223345,'session_001_operator_005':221962,'se
 def metadata(dest):
  p=dest/'meta/info.json';info=json.loads(p.read_text())
  for key in ('action','observation.state'):
-  info['features'][key]['info']=dict(frame='optitrack_world',body_frame='probe_rigid_body',position_unit='m',quaternion_order='xyzw',gripper_value=0,semantics='Next measured probe pose' if key=='action' else 'Measured probe pose')
+  info['features'][key]['info']=dict(frame='optitrack_world',body_frame='probe_rigid_body',position_unit='m',quaternion_order='xyzw',gripper_value=0,semantics='Probe pose of the next exported row in the same episode' if key=='action' else 'Measured probe pose')
  info['features']['observation.images.ultrasound'].setdefault('info',{})['frame']='us_image_center'
  p.write_text(json.dumps(info,indent=2)+'\n')
 

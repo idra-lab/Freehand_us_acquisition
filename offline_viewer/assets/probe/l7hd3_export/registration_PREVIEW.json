@@ -1,0 +1,82 @@
+{
+  "status": "unverified_preview",
+  "pal_from_l7": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "l7_from_front": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      -103.1939
+    ],
+    [
+      0,
+      -1,
+      0,
+      18.9
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "l7_from_back": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      -111.1939
+    ],
+    [
+      0,
+      -1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "note": "Rigid placement matched to corresponding PAL_FINAL inner shell surfaces in probe-local millimetres. Nominal CAD registration; mechanical clearances unverified."
+}

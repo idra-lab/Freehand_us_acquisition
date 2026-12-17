@@ -113,6 +113,8 @@ def load_session_calibration(directory, mapping_path, devices, optical_frames, a
             directory, mapping_path, devices, optical_frames, active_path)
         for model, entry in doc['cameras'].items():
             source = Path(handeye_directory)/(model+'_optitrack_probe2.calib')
+            if entry.get('calibration_mode') == 'factory_only' and not source.is_file():
+                continue
             if not source.is_file():
                 raise ValueError(f'{model}: no saved easy_handeye result at {source}; save the calibration first')
             raw = source.read_bytes()
@@ -144,10 +146,20 @@ def _load_session_calibration(directory, mapping_path, devices, optical_frames, 
         raise ValueError('Unsupported active calibration convention')
     entries={};sources={}
     for model,serial in devices.items():
-        body=mapping.get(model)
+        if not serial or not serial.isalnum():
+            raise ValueError(f'Invalid detected camera serial: {serial!r}')
+        body=mapping.get('d415' if model == 'd405' else model)
         if body is None or not str(body).isdigit():
             raise ValueError(f'Missing camera rigid-body mapping: {model}')
         fixed = active.get('cameras', {}).get(model, {})
+        if (model == 'd405' and not fixed.get('calibration_mode')
+                and not (Path(directory)/f'camera_mount_{serial}.json').exists()):
+            # Factory calibration relates the imagers; it cannot locate the OptiTrack body.
+            entries[model] = dict(camera_serial=serial, rigid_body_name=str(body),
+                reference_frame=optical_frames[model], calibration_mode='factory_only')
+            if fixed.get('reference_frame') == 'd405_link' and str(fixed.get('rigid_body_name')) == str(body):
+                entries[model]['cad_mounting_estimate'] = fixed
+            continue
         if fixed.get('calibration_mode') == 'fixed_world':
             if (str(fixed.get('camera_serial')) != serial or fixed.get('parent_frame') != 'map'
                     or fixed.get('reference_frame') != optical_frames[model]):
@@ -215,7 +227,7 @@ def add_optional_ir_calibrations(document, sources, source_dir, report=lambda me
             raw = path.read_bytes()
             data = yaml.safe_load(raw)
             params = data['parameters']
-            if (model not in ('d415', 'd435') or params['name'] != path.stem
+            if (model not in ('d405', 'd415', 'd435') or params['name'] != path.stem
                     or params['calibration_type'] != 'eye_on_base'
                     or params['robot_base_frame'] != 'map'
                     or params['tracking_base_frame'] != model+'_infra1_optical_frame'

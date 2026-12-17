@@ -20,7 +20,7 @@ from geometry_msgs.msg import TransformStamped
 from mocap4r2_msgs.msg import RigidBodies
 from realsense2_camera_msgs.srv import DeviceInfo
 from tf2_ros import Buffer, TransformListener, TransformBroadcaster
-from camera_mount_calibration import load_session_calibration, pose, compose, saved_transform_pose, add_optional_ir_calibrations
+from camera_mount_calibration import load_session_calibration, pose, compose, inverse, saved_transform_pose, add_optional_ir_calibrations
 
 import rclpy
 from rclpy.node import Node
@@ -54,6 +54,7 @@ class RealSenseSessionRecorder(Node):
         self._mocap_topic = self.declare_parameter(
             "mocap_rigid_bodies_topic", "/rigid_bodies"
         ).value
+        self._d405 = self.declare_parameter("d405", False).value
         self._cameras = tuple(
             camera
             for camera in ("d415", "d435")
@@ -82,6 +83,11 @@ class RealSenseSessionRecorder(Node):
         contract_text = self.declare_parameter("capture_contract_json", "").value
         contract_path = Path(os.environ.get("REALSENSE_CAPTURE_CONFIG", str(Path(get_package_share_directory("realsense_dual_camera")) / "config/capture_contract.json")))
         self._capture_contract = json.loads(contract_text or contract_path.read_text())
+        if self._d405:
+            first = self._capture_contract['cameras']['d415']
+            first['physical_model'] = 'd405'
+            for option in ('laser_power', 'emitter_enabled'):
+                first['sensor'].pop(option, None)
         calibration_dir = self._optitrack_extrinsics.parent if self._optitrack_extrinsics else Path.cwd()/"calibration"
         self._mount_dir = Path(self.declare_parameter("camera_mount_directory", str(calibration_dir/"cameras")).value)
         self._mapping_path = Path(self.declare_parameter("camera_mapping_path", str(calibration_dir/"cameras/optitrack_camera_mapping.json")).value)
@@ -210,6 +216,8 @@ class RealSenseSessionRecorder(Node):
                     continue
                 try:
                     response=future.result()
+                    if camera == 'd415' and self._d405 and response.device_name.upper().split()[-1:] != ['D405']:
+                        raise ValueError(f'Expected D405, detected {response.device_name}')
                     self._devices[camera]=response.serial_number.strip()
                 except Exception as error:
                     self._devices.pop(camera,None)
@@ -226,8 +234,14 @@ class RealSenseSessionRecorder(Node):
             raise ValueError(f"Waiting for camera device_info and CameraInfo: {missing}")
         if self._last_mocap is None or time.monotonic()-self._last_mocap_time>1:
             raise ValueError("No fresh OptiTrack poses")
+        use_d405 = getattr(self, '_d405', False) and 'd415' in self._cameras
+        models = {c: ('d405' if use_d405 and c == 'd415' else c) for c in self._cameras}
+        if use_d405 and self._optical_frames['d415'] != 'd415_depth_optical_frame':
+            raise ValueError('Unexpected optical frame in the D405 acquisition slot')
         doc,mapping,sources=load_session_calibration(self._mount_dir,self._mapping_path,
-            {c:self._devices[c] for c in self._cameras},self._optical_frames,
+            {model:self._devices[c] for c,model in models.items()},
+            {model:('d405_depth_optical_frame' if model == 'd405' else self._optical_frames[c])
+             for c,model in models.items()},
             getattr(self,"_optitrack_extrinsics",None),
             handeye_directory=getattr(self,"_handeye_directory",None))
         mounts={}
@@ -239,20 +253,33 @@ class RealSenseSessionRecorder(Node):
                 raise ValueError(f"Camera body {entry['rigid_body_name']} not tracked for {camera}")
             # RealSense publishes link -> optical factory TF. Connect the root
             # link to mocap world, avoiding a second parent for the optical frame.
-            base=f"{camera}_link"
-            tf=self._tf_buffer.lookup_transform(entry['reference_frame'],base,Time()).transform
+            cad = entry.get('cad_mounting_estimate') if entry.get('calibration_mode') == 'factory_only' else None
+            if entry.get('calibration_mode') == 'factory_only' and not cad:
+                continue
+            slot = 'd415' if camera == 'd405' else camera
+            base=f"{slot}_link"
+            tf=self._tf_buffer.lookup_transform(self._optical_frames[slot],base,Time()).transform
             depth_T_link=pose([tf.translation.x,tf.translation.y,tf.translation.z],
                 [tf.rotation.x,tf.rotation.y,tf.rotation.z,tf.rotation.w])
+            if cad:
+                # The marker fit places camera_link. Convert with the connected unit's factory TF.
+                rb_link = saved_transform_pose(cad['rigid_body_T_reference_frame'])
+                translation, quaternion = compose(rb_link, inverse(depth_T_link))
+                entry.update(calibration_mode='cad_factory',
+                             rigid_body_T_reference_frame=dict(translation_m=translation, quaternion_xyzw=quaternion))
             mount=entry['world_T_reference_frame' if fixed else 'rigid_body_T_reference_frame']
             # Use the saved composed mount directly. The two hand-eye inputs
             # remain provenance and are never recomposed/refitted at record time.
             body_T_depth=saved_transform_pose(mount)
-            mounts[camera]=(None if fixed else entry['rigid_body_name'],base,compose(body_T_depth,depth_T_link),entry['camera_serial'])
+            mounts[slot]=(None if fixed else entry['rigid_body_name'],base,compose(body_T_depth,depth_T_link),entry['camera_serial'])
         self._live_mounts=mounts
         # Optional visualization metadata never changes published TF or capture gates.
         if self._last_mocap.header.frame_id == 'map':
             add_optional_ir_calibrations(doc, sources, getattr(self, '_handeye_directory', None),
                                          self.get_logger().info, mount_directory=self._mount_dir)
+        if use_d405:
+            mapping = dict(mapping, d405=mapping['d415'], first_camera_model='d405')
+            doc['cameras']['d405']['recorded_depth_frame'] = self._optical_frames['d415']
         return doc,mapping,sources
 
     def _mocap_received(self,msg):

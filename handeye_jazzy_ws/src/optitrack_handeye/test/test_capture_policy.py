@@ -108,3 +108,19 @@ def test_emitter_control_is_scoped_to_ir_launch(sensor,disable,expected):
     assert camera.get('depth_module.emitter_enabled')==expected
     assert camera['depth_module.infra_profile']=='1280x720x30'
     assert nodes[1]['parameters'][0]['ir_median_kernel']==3
+
+
+def test_d405_reads_factory_geometry_from_selected_720p_profiles(tmp_path):
+    import json
+    device_sdk = sdk(model='D405', fhd=False)
+    device = device_sdk.context.return_value.query_devices.return_value[0]
+    depth, color = device.query_sensors.return_value[0].get_stream_profiles.return_value
+    depth.get_extrinsics_to.return_value = SimpleNamespace(
+        rotation=[1, 0, 0, 0, 1, 0, 0, 0, 1], translation=[0, 0, 0])
+    with patch.dict('sys.modules', pyrealsense2=device_sdk), patch(
+            'optitrack_handeye.calibration_sync.workspace_root', return_value=tmp_path):
+        assert select_device('d405') == ('123', {'color':'1280x720x30', 'depth':'1280x720x30'})
+    depth.get_extrinsics_to.assert_called_once_with(color)
+    geometry = json.loads((tmp_path/'calibration/cameras/camera_geometry_123.json').read_text())
+    assert geometry['camera_serial'] == '123'
+    assert geometry['depth_to_color']['translation_m'] == [0, 0, 0]

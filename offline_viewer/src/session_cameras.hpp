@@ -277,7 +277,7 @@ void updateSessionCloud(int frame_index,const Quat &upright) {
   reexpressPoseInRotatedWorld(optical,upright);
   try {
     state.cloud=readPlaybackCloud(path,optical);
-    state.cloud_status=std::string(ir ? "IR calibration: " : "RGB calibration: ")+std::to_string(state.cloud.size())+" displayed points (maximum 30,000; full cloud stays on disk)";
+    state.cloud_status=std::string(ir ? "IR calibration: " : camera_cads[c].nominal_optical ? "CAD marker fit + nominal D405 optics: " : "RGB calibration: ")+std::to_string(state.cloud.size())+" displayed points (maximum 30,000; full cloud stays on disk)";
   } catch(const std::exception &e) { state.cloud_status=e.what(); }
 }
 
@@ -289,7 +289,7 @@ bool cameraPairWithinTolerance(int frame_index,int camera) {
 void drawSessionCameraPreview(int frame_index) {
   auto &state=session_cameras;
   ImGui::SetNextItemWidth(110);
-  ImGui::Combo("Camera",&state.selected_camera,"D415\0D435\0");
+  ImGui::Combo("Camera",&state.selected_camera,first_camera_is_d405 ? "D405\0D435if\0" : "D415\0D435if\0");
   ImGui::SameLine();ImGui::SetNextItemWidth(110);
   ImGui::Combo("View",&state.selected_stream,"RGB\0Depth map\0");
   if(state.selected_stream==1)

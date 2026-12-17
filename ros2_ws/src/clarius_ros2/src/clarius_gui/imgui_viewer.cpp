@@ -198,6 +198,7 @@ class CameraPreview {
  public:
   explicit CameraPreview(const std::shared_ptr<ClariusImguiViewer> &node) {
     enabled_ = node->declare_parameter<bool>("camera_preview_enabled", false);
+    first_label_ = node->declare_parameter<bool>("d405", false) ? "D405" : "D415";
     auto ns = node->declare_parameter<std::string>("camera_preview_namespace", "realsense");
     while (!ns.empty() && ns.front() == '/') ns.erase(0, 1);
     while (!ns.empty() && ns.back() == '/') ns.pop_back();
@@ -237,7 +238,7 @@ class CameraPreview {
       const float feed_height = std::max(1.0f,
           (ImGui::GetContentRegionAvail().y - ImGui::GetStyle().ItemSpacing.y) / 2.0f);
       for (size_t camera = 0; camera < 2; ++camera) {
-        ImGui::BeginChild(camera == 0 ? "D415 preview" : "D435 preview",
+        ImGui::BeginChild(camera == 0 ? "First camera preview" : "D435 preview",
                           ImVec2(0, feed_height), false);
         sensor_msgs::msg::Image::ConstSharedPtr frame;
         std::chrono::steady_clock::time_point received;
@@ -247,7 +248,7 @@ class CameraPreview {
           frame = frames_[index];
           received = received_[index];
         }
-        ImGui::TextUnformatted(camera == 0 ? "D415" : "D435");
+        ImGui::TextUnformatted(camera == 0 ? first_label_ : "D435if");
         if (!frame) {
           ImGui::TextUnformatted("Waiting for camera frames...");
           ImGui::EndChild();
@@ -313,6 +314,7 @@ class CameraPreview {
     }
     return true;
   }
+  const char *first_label_ = "D415";
   bool enabled_ = false, depth_ = false;
   std::mutex mutex_;
   std::array<sensor_msgs::msg::Image::ConstSharedPtr, 4> frames_{};

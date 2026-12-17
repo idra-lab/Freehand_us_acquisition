@@ -1,0 +1,25 @@
+# clarius_body is the L7 probe-local CAD frame, in metres.
+reference_mesh: ../../../../offline_viewer/assets/probe/l7hd3_export/l7hd3.stl
+cage_mesh: ../../../../offline_viewer/assets/probe/l7hd3_export/l7hd3_assembly.stl
+imu_frames_json: ../../../../offline_viewer/assets/probe/l7hd3_export/l7hd3_frames.json
+mesh_unit_to_m: 0.001
+T_cage_clarius:
+  translation_m: [0.0, 0.0, 0.0]
+  quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+body_frame: clarius_body
+# User Blender view: +X right, +Y toward the scanning head, +Z toward viewer.
+# This describes CAD axes, not an unverified identification of the IMU axes.
+cad_axes_source: user_blender_screenshot
+comparison:
+  common_origin: optitrack_rigid_body_2_origin
+  rigid_body_name: "2"
+  position_source: optitrack
+  orientation_alignment: estimate_from_synchronized_multi_axis_motion
+  cad_to_rigid_body_source: session/calibration/phantom_alignment.yaml#probe_stl_reference
+arrays:
+  linear:
+    frame_id: clarius_linear_array
+    reference_model: L7_HD3
+    translation_m: [0.0, 0.07279, 0.0]
+    quaternion_xyzw: [0.0, 0.0, 0.0, 1.0]
+    imu_offset_m: [0.0072, -0.10786, 0.00654]

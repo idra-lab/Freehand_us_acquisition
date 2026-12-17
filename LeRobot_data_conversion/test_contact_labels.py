@@ -20,6 +20,40 @@ class Contact(unittest.TestCase):
         self.assertEqual(self.infer([.5,2,.5],[True,False,True]),[0,1,0])
     def test_missing_force_unknown_even_if_informative(self):
         self.assertEqual(self.infer([None],[False]),[-1])
+    def test_local_reference_does_not_drift(self):
+        import numpy as np
+        from export_contact import ExportContact
+
+        tracker = ExportContact()
+        def label(value, fraction):
+            tile = np.full(100, 255, dtype=np.uint8)
+            tile[:fraction] = 0
+            pixels = np.tile(tile.reshape(10, 10), (4, 4))
+            return tracker.label({'contact_sample_count': 1, 'contact_force_norm_mean_n': value}, pixels)
+
+        self.assertEqual(label(1.5, 50), 0)
+        self.assertEqual(label(2, 90), 0)
+        self.assertEqual(label(2, 99), 1)
+        self.assertEqual(label(2, 50), 1)
+        self.assertEqual(label(0.5, 90), 0)
+        self.assertEqual(label(2, 99), 0)
+        self.assertEqual(label(float('nan'), 99), -1)
+        self.assertEqual(label(2, 99), 1)
+
+    def test_bounded_unknown_runs_use_previous_contact(self):
+        import numpy as np
+        from export_contact import ExportContact, force_class, right_neighbors
+        def infer(values):
+            tracker = ExportContact()
+            rows = [{'contact_sample_count': 1, 'contact_force_norm_mean_n': v} for v in values]
+            right = right_neighbors([force_class(row) for row in rows])
+            return [tracker.label(row, np.zeros((8, 8), np.uint8), right.get(i, -1))
+                    for i, row in enumerate(rows)]
+        self.assertEqual(infer([None, 2, None, None, 2, None]), [-1, 1, 1, 1, 1, -1])
+        self.assertEqual(infer([1, 2, None, None, 1]), [0, 0, 0, 0, 0])
+        self.assertEqual(infer([1, None, None, 2, None, None, 1]), [0, 0, 0, 1, 1, 1, 0])
+        self.assertEqual(infer([None, None]), [-1, -1])
+
     def test_existing_export_update_preserves_pixels_and_timestamps(self):
         import tempfile, csv, json
         import pyarrow as pa
@@ -31,11 +65,16 @@ class Contact(unittest.TestCase):
             (session/'quality_control').mkdir(parents=True)
             (session/'force_sensor').mkdir()
             (session/'quality_control/frame_quality.csv').write_text('frame_index,rejection_reasons,image_error\n1,non_informative_image,\n2,non_informative_image,\n3,non_informative_image,\n')
-            (session/'force_sensor/force_by_frame.csv').write_text('frame_index,contact_sample_count,contact_force_norm_mean_n\n1,1,0.5\n2,1,2.5\n3,1,0.6\n')
+            (session/'force_sensor/force_by_frame.csv').write_text('frame_index,contact_sample_count,contact_force_norm_mean_n\n1,1,0.5\n2,0,\n3,1,0.6\n')
             (out/'data').mkdir(parents=True);(out/'meta/episodes').mkdir(parents=True)
-            features=datasets.Features({'episode_index':datasets.Value('int64'), 'observation.meta.source_frame_index':datasets.Sequence(datasets.Value('int64'),length=1), 'stamp':datasets.Value('int64'), 'pixels':datasets.Value('binary')})
-            table=pa.table({'episode_index':[0]*3,'observation.meta.source_frame_index':[[1],[2],[3]],'stamp':[1795705636579884032+i for i in range(3)],'pixels':[b'a',b'b',b'c']}).replace_schema_metadata(features.arrow_schema.metadata)
-            pq.write_table(table,out/'data/file.parquet')
+            import io
+            from PIL import Image
+            buf = io.BytesIO()
+            Image.new('RGB', (8, 8)).save(buf, format='PNG')
+            ultrasound = {'bytes': buf.getvalue(), 'path': None}
+            features=datasets.Features({'episode_index':datasets.Value('int64'), 'observation.meta.source_frame_index':datasets.Sequence(datasets.Value('int64'),length=1), 'stamp':datasets.Value('int64'), 'pixels':datasets.Value('binary'), 'observation.images.ultrasound':datasets.Image()})
+            table=pa.table({'episode_index':[0]*3,'observation.meta.source_frame_index':[[1],[2],[3]],'stamp':[1795705636579884032+i for i in range(3)],'pixels':[b'a',b'b',b'c'],'observation.images.ultrasound':[ultrasound]*3}).replace_schema_metadata(features.arrow_schema.metadata)
+            pq.write_table(table,out/'data/file.parquet',row_group_size=1)
             pq.write_table(pa.table({'episode_index':[0]}),out/'meta/episodes/file.parquet')
             (out/'meta/info.json').write_text(json.dumps({'features':{}}))
             for name in ['stats.json','conversion_report.json']:(out/'meta'/name).write_text('{}')

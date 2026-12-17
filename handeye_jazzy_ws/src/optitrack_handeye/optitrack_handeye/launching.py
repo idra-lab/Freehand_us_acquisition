@@ -23,17 +23,27 @@ def select_device(model, serial='', calibration_sensor='rgb'):
     if not usb.startswith('3.'):
         raise RuntimeError(f'{model} is USB {usb}; reconnect using a USB 3 cable/port.')
     profiles = {}
+    selected = {}
     streams = [('color', rs.stream.color), ('depth', rs.stream.depth)] if calibration_sensor == 'rgb' else [('infra1', rs.stream.infrared), ('depth', rs.stream.depth)]
     for label, stream in streams:
-        width, height = (1920, 1080) if label == 'color' else (1280, 720)
+        width, height = (1920, 1080) if label == 'color' and model != 'd405' else (1280, 720)
         ps = [p.as_video_stream_profile() for s in d.query_sensors() for p in s.get_stream_profiles()
               if p.stream_type() == stream and p.fps() == 30
               and p.format() == (rs.format.rgb8 if label == 'color' else rs.format.y8 if label == 'infra1' else rs.format.z16)
               and (label != 'infra1' or p.stream_index() == 1)]
         if not any(p.width() == width and p.height() == height for p in ps):
             raise RuntimeError(f'Required {label} {width}x{height} at 30 fps unavailable; capture blocked.')
+        selected[label] = next(p for p in ps if p.width() == width and p.height() == height)
         profiles[label] = f'{width}x{height}x30'
     serial = d.get_info(rs.camera_info.serial_number)
+    if model == 'd405' and calibration_sensor == 'rgb':
+        import json
+        from .calibration_sync import workspace_root, atomic_write
+        extr = selected['depth'].get_extrinsics_to(selected['color'])
+        geometry = {'camera_serial': serial, 'depth_to_color': {
+            'rotation_column_major': list(extr.rotation), 'translation_m': list(extr.translation)}}
+        atomic_write(workspace_root()/'calibration/cameras'/f'camera_geometry_{serial}.json',
+                     (json.dumps(geometry, indent=2)+'\n').encode())
     print(f'{model}: serial={serial}, USB={usb}, profiles={profiles}', flush=True)
     return serial, profiles
 
@@ -51,7 +61,9 @@ def description(model):
             serial, profiles = select_device(model, value('serial_no'), sensor)
             nodes.append(Node(package='realsense2_camera', executable='realsense2_camera_node',
                 namespace='realsense', name=model, output='screen', parameters=[{
-                    **({'depth_module.emitter_enabled':0} if sensor == 'ir' and value('ir_disable_emitter').lower() == 'true' else {}),
+                    **({'depth_module.emitter_enabled':0} if model != 'd405' and sensor == 'ir' and value('ir_disable_emitter').lower() == 'true' else {}),
+                    **({'depth_module.color_profile':profiles.get('color','1280x720x30'),
+                        'depth_module.color_format':'RGB8'} if model == 'd405' else {}),
                     'camera_name':model, 'serial_no':'_'+serial, 'enable_color':sensor == 'rgb',
                     'initial_reset':value('camera_initial_reset').lower()=='true',
                     'enable_depth':value('enable_depth').lower()=='true', 'enable_infra1':sensor == 'ir', 'enable_infra2':False,

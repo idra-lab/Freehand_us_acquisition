@@ -71,8 +71,8 @@ The dataset README is copied from `dataset_readme_template.md` without changes.
 
 - `observation.state`: measured probe rigid-body pose in OptiTrack world,
   `[x, y, z, qx, qy, qz, qw, gripper]`, metres, quaternion xyzw, gripper zero.
-- `action`: next measured absolute pose, a derived target rather than a recorded
-  robot command. Final or invalid transitions hold the state with `action_valid=0`.
+- `action`: absolute pose of the next exported row in the episode, a derived target rather than a recorded
+  robot command. Episode-final transitions hold the state with `action_valid=0`.
 - `observation.meta.force_torque` and `contact_force_torque`: forces and torques
   rotated into OptiTrack world axes. Existing compensation is not repeated;
   torque remains about the force sensor origin. `_sensor` features retain the
